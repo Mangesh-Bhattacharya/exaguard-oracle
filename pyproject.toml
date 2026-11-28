@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exaguard"
+version = "0.1.0"
+description = "Oracle Exadata security assessment with a built-in local LLM advisor. No cloud, no API keys."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Mangesh Bhattacharya" }]
+keywords = ["oracle", "exadata", "security", "hardening", "audit", "cis", "llm", "ollama", "sarif"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS :: MacOS X",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Database",
+  "Topic :: System :: Systems Administration",
+]
+# Deliberately empty: the whole tool runs on the standard library, so it can be
+# dropped onto a locked-down Exadata admin host with no package installation.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6", "build>=1.2"]
+
+[project.urls]
+Homepage = "https://github.com/Mangesh-Bhattacharya/exaguard-oracle"
+Issues = "https://github.com/Mangesh-Bhattacharya/exaguard-oracle/issues"
+
+[project.scripts]
+exaguard = "exaguard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["exaguard*"]
+
+[tool.setuptools.package-data]
+exaguard = ["data/demo/*", "data/*.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4"]
+# UP006/UP045/UP035: typing.List and Optional[X] are kept deliberately. The
+# tool supports Python 3.9, and explicit typing imports read the same on every
+# supported version.
+ignore = ["E501", "B008", "UP006", "UP045", "UP035"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]

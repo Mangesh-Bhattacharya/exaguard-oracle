@@ -1,0 +1,9 @@
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+udp   UNCONN 0      0            0.0.0.0:123        0.0.0.0:*     users:(("chronyd",pid=2201,fd=5))
+udp   UNCONN 0      0            0.0.0.0:161        0.0.0.0:*     users:(("snmpd",pid=3310,fd=6))
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pid=1840,fd=3))
+tcp   LISTEN 0      128          0.0.0.0:7879       0.0.0.0:*     users:(("cellsrv",pid=9120,fd=14))
+tcp   LISTEN 0      128          0.0.0.0:1521       0.0.0.0:*     users:(("tnslsnr",pid=7705,fd=11))
+tcp   LISTEN 0      128          0.0.0.0:8888       0.0.0.0:*     users:(("httpd",pid=4002,fd=4))
+tcp   LISTEN 0      128          0.0.0.0:23         0.0.0.0:*     users:(("xinetd",pid=1502,fd=5))
+tcp   LISTEN 0      128        127.0.0.1:6010      0.0.0.0:*      users:(("sshd",pid=1840,fd=9))

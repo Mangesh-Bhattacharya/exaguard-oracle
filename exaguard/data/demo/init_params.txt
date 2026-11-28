@@ -1,0 +1,12 @@
+*.audit_trail='NONE'
+*.compatible='19.0.0'
+*.db_block_size=8192
+*.db_create_file_dest='+DATA'
+*.db_name='EXADB'
+*.diagnostic_dest='/u01/app/oracle'
+*.processes=4000
+*.remote_login_passwordfile='EXCLUSIVE'
+*.remote_os_authent=FALSE
+*.sga_target=64424509440
+*.sec_max_failed_login_attempts=3
+*.undo_tablespace='UNDOTBS1'

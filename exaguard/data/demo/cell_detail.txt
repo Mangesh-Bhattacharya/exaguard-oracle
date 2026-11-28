@@ -1,0 +1,37 @@
+	 name:              	 exacel01
+	 bbuStatus:         	 normal
+	 cellVersion:       	 OSS_19.3.22.0.0_LINUX.X64_230422
+	 cpuCount:          	 32/32
+	 diagHistoryDays:   	 7
+	 fanCount:          	 8/8
+	 fanStatus:         	 normal
+	 flashCacheMode:    	 WriteBack
+	 httpsAccess:       	 ALL
+	 id:                	 1904XXA00Z
+	 interconnectCount: 	 2
+	 interconnect1:     	 re0
+	 interconnect2:     	 re1
+	 iormBoost:         	 0.0
+	 ipaddress1:        	 192.168.10.11/22
+	 ipaddress2:        	 192.168.10.12/22
+	 kernelVersion:     	 4.14.35-2047.518.4.el7uek.x86_64
+	 locatorLEDStatus:  	 off
+	 makeModel:         	 Oracle Corporation ORACLE SERVER X8-2L High Capacity
+	 metricHistoryDays: 	 7
+	 notificationMethod: 	 mail
+	 notificationPolicy: 	 critical,warning,clear
+	 smtpToAddr:        	
+	 snmpSubscriber:    	
+	 offloadGroupEvents:	
+	 powerCount:        	 2/2
+	 powerStatus:       	 normal
+	 releaseImageStatus:	 success
+	 releaseVersion:    	 19.3.22.0.0.230422
+	 rpmVersion:        	 cell-19.3.22.0.0_LINUX.X64_230422-1.x86_64
+	 status:            	 online
+	 temperatureReading:	 22.0
+	 temperatureStatus: 	 normal
+	 upTime:            	 412 days, 6:18
+	 cellsrvStatus:     	 running
+	 msStatus:          	 running
+	 rsStatus:          	 running

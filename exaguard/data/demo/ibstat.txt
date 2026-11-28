@@ -1,0 +1,19 @@
+CA 'mlx5_0'
+	CA type: MT4119
+	Number of ports: 1
+	Firmware version: 16.35.2000
+	Hardware version: 0
+	Port 1:
+		State: Active
+		Physical state: LinkUp
+		Rate: 100
+		Link layer: Ethernet
+CA 'mlx5_1'
+	CA type: MT4119
+	Number of ports: 1
+	Firmware version: 16.35.2000
+	Port 1:
+		State: Down
+		Physical state: Disabled
+		Rate: 100
+		Link layer: Ethernet

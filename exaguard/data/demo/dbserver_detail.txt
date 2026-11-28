@@ -1,0 +1,18 @@
+	 name:              	 exadb01
+	 bbuStatus:         	 normal
+	 coreCount:         	 24
+	 cpuCount:          	 48/48
+	 diagHistoryDays:   	 7
+	 ethernetController1:	 normal
+	 fanCount:          	 16/16
+	 fanStatus:         	 normal
+	 kernelVersion:     	 4.14.35-2047.518.4.el7uek.x86_64
+	 ipaddress1:        	 10.20.30.11/24
+	 makeModel:         	 Oracle Corporation ORACLE SERVER X8-2
+	 msStatus:          	 running
+	 powerCount:        	 2/2
+	 powerStatus:       	 normal
+	 releaseVersion:    	 19.3.22.0.0.230422
+	 rsStatus:          	 running
+	 status:            	 online
+	 upTime:            	 198 days, 11:02

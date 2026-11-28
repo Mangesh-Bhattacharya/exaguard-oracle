@@ -1,0 +1,4 @@
+	 name:              	 cellmonitor
+	 name:              	 celladmin
+	 name:              	 svc_monitoring
+	 name:              	 dba_ops

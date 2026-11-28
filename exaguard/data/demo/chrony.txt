@@ -1,0 +1,8 @@
+Reference ID    : 0A141E05 (ntp1.internal.example)
+Stratum         : 3
+Ref time (UTC)  : Fri Nov 28 09:14:02 2026
+System time     : 0.000041210 seconds fast of NTP time
+Last offset     : +0.000018442 seconds
+RMS offset      : 0.000112834 seconds
+Frequency       : 6.112 ppm slow
+Leap status     : Normal

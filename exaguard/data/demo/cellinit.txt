@@ -1,0 +1,3 @@
+ipaddress1=192.168.10.11/22
+ipaddress2=192.168.10.12/22
+bbuChargeThreshold=800

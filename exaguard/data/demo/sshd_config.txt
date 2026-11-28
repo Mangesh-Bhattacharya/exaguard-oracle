@@ -1,0 +1,13 @@
+# Exadata compute node sshd configuration
+Port 22
+Protocol 2
+PermitRootLogin yes
+PasswordAuthentication yes
+PubkeyAuthentication yes
+Ciphers aes256-ctr,aes192-ctr,aes128-ctr,3des-cbc
+MACs hmac-sha2-512,hmac-sha2-256,hmac-sha1
+X11Forwarding no
+MaxAuthTries 6
+ClientAliveInterval 0
+UsePAM yes
+Subsystem sftp /usr/libexec/openssh/sftp-server

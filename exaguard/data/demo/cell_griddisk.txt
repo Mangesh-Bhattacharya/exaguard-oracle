@@ -1,0 +1,6 @@
+	 DATA_CD_00_exacel01	 ONLINE	 active
+	 DATA_CD_01_exacel01	 ONLINE	 active
+	 DATA_CD_02_exacel01	 OFFLINE	 inactive
+	 RECO_CD_00_exacel01	 ONLINE	 active
+	 RECO_CD_01_exacel01	 ONLINE	 active
+	 DBFS_DG_CD_02_exacel01	 ONLINE	 active

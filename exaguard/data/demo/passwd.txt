@@ -1,0 +1,9 @@
+root:x:0:0:root:/root:/bin/bash
+bin:x:1:1:bin:/bin:/sbin/nologin
+daemon:x:2:2:daemon:/sbin:/sbin/nologin
+oracle:x:1001:1001::/home/oracle:/bin/bash
+grid:x:1002:1001::/home/grid:/bin/bash
+celladmin:x:2001:2001::/home/celladmin:/bin/bash
+cellmonitor:x:2002:2002::/home/cellmonitor:/bin/bash
+svcacct:x:0:0:legacy service account:/home/svcacct:/bin/bash
+tempuser::1050:1050::/home/tempuser:/bin/bash

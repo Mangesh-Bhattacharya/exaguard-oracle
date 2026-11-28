@@ -1,0 +1,5 @@
+ID  Name             Callin  Link Auth  IPMI Msg   Channel Priv Limit
+1   root             true    true       true       ADMINISTRATOR
+2   oracle           true    true       true       ADMINISTRATOR
+3   svc_hwmon        true    true       true       OPERATOR
+4                    true    false      false      NO ACCESS

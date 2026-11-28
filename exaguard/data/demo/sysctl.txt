@@ -1,0 +1,7 @@
+# Exadata kernel parameters
+kernel.shmmax = 4398046511104
+kernel.shmall = 1073741824
+net.ipv4.tcp_syncookies = 1
+net.ipv4.conf.all.rp_filter = 0
+net.core.rmem_max = 4194304
+fs.aio-max-nr = 3145728
