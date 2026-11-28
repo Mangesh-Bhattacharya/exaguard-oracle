@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExaGuard — Oracle Exadata security assessment</title>
+<meta name="description" content="26 deterministic security controls for Oracle Exadata — storage cells, compute nodes, RoCE fabric, Oracle Net and ILOM — with a free local LLM advisor. Zero dependencies, runs offline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EAE6DC; --paper-2:#E2DDD1; --card:#FBFAF7; --ink:#1F1C17; --ink-2:#4A443B;
+  --muted:#7D756A; --line:#D4CDBE; --line-2:#C2B9A6;
+  --iron:#35302A; --iron-2:#433D34; --iron-3:#524B40; --iron-line:#211D18;
+  --accent:#0F4C4A; --accent-2:#13605D; --accent-soft:#D6E4E2;
+  --crit-fg:#8E2420; --crit-bg:#F3D9D4; --crit-pure:#B23A2E;
+  --high-fg:#9A4409; --high-bg:#F7E2CE; --high-pure:#CC6A1F;
+  --med-fg:#7D5A0B; --med-bg:#F3E7C4; --med-pure:#B8912A;
+  --low-fg:#2B5878; --low-bg:#DCE7F0; --low-pure:#4A7FA6;
+  --pass-fg:#3B6336; --pass-bg:#DDE8D9; --pass-pure:#5C8C52;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:400 15.5px/1.68 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--paper-2) 1px,transparent 1px),linear-gradient(90deg,var(--paper-2) 1px,transparent 1px);
+  background-size:28px 28px;background-position:-1px -1px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2,h3,h4{font-family:var(--mono);font-weight:600;margin:0;letter-spacing:-.02em;line-height:1.12}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent-2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+code,kbd{font-family:var(--mono)}
+
+/* ---------- masthead ---------- */
+.bar{position:sticky;top:0;z-index:50;background:rgba(234,230,220,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:26px;height:58px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-weight:700;font-size:16px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.brand svg{display:block}
+.bar nav{display:flex;gap:22px;margin-left:auto;font-family:var(--mono);font-size:13px}
+.bar nav a{color:var(--ink-2);text-decoration:none}
+.bar nav a:hover{color:var(--accent)}
+.repo-btn{font-family:var(--mono);font-size:13px;font-weight:500;background:var(--ink);color:var(--paper);
+  padding:8px 14px;border-radius:8px;text-decoration:none;border:1px solid var(--ink);white-space:nowrap}
+.repo-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- hero ---------- */
+.hero{padding:66px 0 10px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 404px;gap:56px;align-items:start}
+h1{font-size:clamp(30px,3.5vw,45px);line-height:1.06;letter-spacing:-.035em;max-width:16ch}
+.lede{font-size:17.5px;line-height:1.62;color:var(--ink-2);max-width:56ch;margin:22px 0 0}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{font-family:var(--mono);font-size:13.5px;font-weight:500;padding:11px 18px;border-radius:9px;text-decoration:none;
+  border:1px solid var(--ink);background:var(--ink);color:var(--paper);display:inline-flex;align-items:center;gap:9px}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn.ghost:hover{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);margin-top:38px;border-top:1px solid var(--line);padding-top:20px}
+.fact{padding-right:18px;border-right:1px solid var(--line)}
+.fact:last-child{border-right:0}
+.fact b{display:block;font-family:var(--mono);font-size:25px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.fact span{display:block;font-size:12.5px;color:var(--muted);margin-top:5px;font-family:var(--mono)}
+
+/* ---------- stage ---------- */
+.stage{margin:52px 0 0;background:var(--card);border:1px solid var(--line-2);border-radius:16px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 12px 34px -26px rgba(40,34,24,.5)}
+.stage-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:15px 20px;border-bottom:1px solid var(--line)}
+.stage-title{font-family:var(--mono);font-size:13px;font-weight:600}
+.stage-sub{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.stage-tag{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  border:1px solid var(--line-2);border-radius:20px;padding:3px 11px;background:var(--paper)}
+.stage-body{display:grid;grid-template-columns:412px minmax(0,1fr)}
+.rack-pane{padding:24px 20px 20px;border-right:1px solid var(--line);background:
+  radial-gradient(circle at 50% 36%, #EFEDE6 0%, var(--card) 62%)}
+.rack-wrap{display:flex;justify-content:center}
+svg.rack{width:100%;max-width:372px;height:auto;display:block}
+.unit{cursor:pointer}
+.unit rect.chassis{transition:fill .18s ease,stroke .18s ease}
+.unit:hover rect.chassis{fill:var(--iron-3)}
+.unit.sel rect.chassis{fill:#6B6354;stroke:#F0C86A}
+.unit .ulabel{font-family:var(--mono);font-size:9.6px;font-weight:500;fill:#D8D0BD;letter-spacing:.02em;pointer-events:none}
+.unit.sel .ulabel{fill:#FFF4DC}
+.mgmt{cursor:pointer}
+.mgmt rect.mstrip{transition:fill .18s ease,stroke .18s ease}
+.mgmt:hover rect.mstrip{fill:#4E4639}
+.mgmt.sel rect.mstrip{fill:#6B6354;stroke:#F0C86A}
+.mgmt text{font-family:var(--mono);font-size:9.2px;font-weight:500;fill:#D8D0BD;letter-spacing:.08em;pointer-events:none}
+.mgmt.sel text{fill:#FFF4DC}
+.sweep{opacity:0}
+.legend{display:flex;justify-content:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.legend span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.hint{text-align:center;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px}
+
+/* ---------- rail ---------- */
+.rail{padding:22px 24px 24px;min-height:560px;display:flex;flex-direction:column}
+.rail-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.rail-head h3{font-size:19px;letter-spacing:-.025em}
+.rail-count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.rail-note{font-size:13.5px;color:var(--muted);margin:6px 0 16px;max-width:60ch;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.chip{font-family:var(--mono);font-size:11.5px;padding:4px 11px;border-radius:20px;border:1px solid var(--line-2);
+  background:var(--paper);color:var(--ink-2);cursor:pointer}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.flist{display:flex;flex-direction:column;gap:9px;overflow-y:auto;max-height:470px;padding-right:4px}
+.flist::-webkit-scrollbar{width:7px}
+.flist::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px}
+.f{flex:0 0 auto;border:1px solid var(--line);border-left:3px solid var(--line-2);border-radius:10px;background:var(--paper);overflow:hidden}
+.f.critical{border-left-color:var(--crit-pure)}
+.f.high{border-left-color:var(--high-pure)}
+.f.medium{border-left-color:var(--med-pure)}
+.f.low{border-left-color:var(--low-pure)}
+.f.pass{border-left-color:var(--pass-pure)}
+.f summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:10px}
+.f summary::-webkit-details-marker{display:none}
+.f summary:hover{background:#F2EFE7}
+.f[open] summary{background:#F2EFE7;border-bottom:1px solid var(--line)}
+.sev{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;padding:2.5px 7px;border-radius:5px;flex:none}
+.sev.critical{background:var(--crit-bg);color:var(--crit-fg)}
+.sev.high{background:var(--high-bg);color:var(--high-fg)}
+.sev.medium{background:var(--med-bg);color:var(--med-fg)}
+.sev.low{background:var(--low-bg);color:var(--low-fg)}
+.sev.pass{background:var(--pass-bg);color:var(--pass-fg)}
+.fid{font-family:var(--mono);font-size:11.5px;color:var(--muted);flex:none}
+.ftitle{font-size:14px;font-weight:450;line-height:1.35}
+.fstate{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted);flex:none}
+.fbody{padding:13px 14px 15px;font-size:13.8px;line-height:1.6}
+.kv{font-family:var(--mono);font-size:12px;margin-bottom:5px;color:var(--ink-2);word-break:break-word}
+.kv b{color:var(--muted);font-weight:500}
+.fbody p{margin:11px 0 0}
+.fbody p b{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:2px}
+.ref{margin-top:11px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.empty{font-family:var(--mono);font-size:13px;color:var(--muted);padding:30px 0}
+
+/* ---------- generic sections ---------- */
+section{padding:88px 0 0}
+.shead{max-width:62ch;margin-bottom:34px}
+.shead h2{font-size:clamp(23px,2.5vw,31px);letter-spacing:-.03em}
+.shead p{color:var(--ink-2);margin:14px 0 0;font-size:16px}
+.rule{height:1px;background:var(--line);margin-bottom:34px}
+
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.miss{background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:20px;display:flex;flex-direction:column}
+.miss h4{font-size:15px;margin-bottom:10px;letter-spacing:-.02em}
+.miss p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.miss .vs{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line-2);font-size:13px;color:var(--muted)}
+.miss .vs b{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:3px}
+.miss .tophead{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+
+/* ---------- advisor ---------- */
+.adv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.panel{background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:20px}
+.panel.sent{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.panel h4{font-size:14.5px;margin-bottom:4px}
+.panel .psub{font-size:13px;color:var(--muted);margin:0 0 14px}
+pre.term{margin:0;background:var(--iron);color:#D9D3C6;border-radius:10px;padding:15px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:12px;line-height:1.72;border:1px solid var(--iron-line)}
+pre.term .c-dim{color:#8A8275}
+pre.term .c-key{color:#E3C77E}
+pre.term .c-ok{color:#9BC08C}
+pre.term .c-bad{color:#E39083}
+pre.term .c-warn{color:#E0B96A}
+pre.term .c-acc{color:#7FC7C2}
+.withheld{font-family:var(--mono);font-size:12px;line-height:1.9;color:var(--ink-2)}
+.withheld div{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.withheld div:last-child{border-bottom:0}
+.withheld .x{color:var(--crit-pure);font-weight:600;flex:none}
+.chain{display:flex;align-items:stretch;gap:0;margin-top:20px;flex-wrap:wrap}
+.step{flex:1;min-width:160px;background:var(--card);border:1px solid var(--line-2);padding:14px 16px;position:relative}
+.step:first-child{border-radius:12px 0 0 12px}
+.step:last-child{border-radius:0 12px 12px 0}
+.step+.step{border-left:0}
+.step h5{font-family:var(--mono);font-size:12.5px;font-weight:600;margin:0 0 5px}
+.step p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.5}
+.step.floor{background:var(--accent-soft);border-color:var(--accent)}
+.step.floor p{color:var(--ink-2)}
+/* ---------- control table ---------- */
+.tbl-tools{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;align-items:center}
+.tbl-tools .sp{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tblwrap{background:var(--card);border:1px solid var(--line-2);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13.6px}
+thead th{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);
+  text-align:left;padding:11px 16px;background:var(--paper);border-bottom:1px solid var(--line-2)}
+tbody td{padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#F6F3EC}
+td.cid{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--ink-2)}
+td.comp{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+td.sevcell{white-space:nowrap}
+
+/* ---------- modes ---------- */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mode{background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:20px;display:flex;flex-direction:column}
+.mode h4{font-size:15px;letter-spacing:-.02em}
+.mode .where{font-family:var(--mono);font-size:11px;color:var(--muted);margin:6px 0 12px}
+.mode p{margin:0 0 15px;font-size:13.8px;line-height:1.6;color:var(--ink-2);flex:1}
+.cmd{background:var(--iron);color:#D9D3C6;border-radius:9px;padding:11px 13px;font-family:var(--mono);
+  font-size:11.8px;line-height:1.75;overflow-x:auto;border:1px solid var(--iron-line)}
+.cmd .p{color:#7FC7C2}
+.os{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.os span{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line-2);border-radius:5px;padding:2px 8px;color:var(--muted)}
+.os span.yes{border-color:var(--pass-pure);color:var(--pass-fg);background:var(--pass-bg)}
+
+/* ---------- outputs ---------- */
+.tabs{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.tab{font-family:var(--mono);font-size:12px;padding:7px 14px;border-radius:8px;border:1px solid var(--line-2);
+  background:var(--card);cursor:pointer;color:var(--ink-2)}
+.tab:hover{border-color:var(--ink)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.out{display:none}
+.out.on{display:block}
+.out pre{margin:0}
+.outnote{font-size:13.5px;color:var(--muted);margin:13px 0 0;max-width:72ch}
+
+/* ---------- score ---------- */
+.score-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:center}
+.formula{background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:22px}
+.formula pre{margin:0 0 14px;font-family:var(--mono);font-size:13px;line-height:1.8;color:var(--ink);white-space:pre-wrap}
+.wts{display:flex;gap:0;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.wt{padding-right:22px;margin-right:22px;border-right:1px solid var(--line)}
+.wt:last-child{border:0;margin:0;padding:0}
+.wt b{font-family:var(--mono);font-size:19px;font-weight:600;display:block;line-height:1}
+.wt span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* ---------- install / footer ---------- */
+.install{background:var(--iron);border-radius:18px;padding:38px 40px;margin-top:20px;color:#E8E3D7;
+  border:1px solid var(--iron-line)}
+.install h2{color:#FBFAF7;font-size:26px;letter-spacing:-.03em}
+.install p{color:#B3AB9C;max-width:58ch;font-size:15px;margin:13px 0 24px}
+.install .cmd{background:#262219;border-color:#17140F}
+.install-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:4px}
+.install h5{font-family:var(--mono);font-size:11.5px;font-weight:600;color:#9A9285;margin:0 0 8px;letter-spacing:.03em}
+.install .btn{margin-top:26px;background:#FBFAF7;color:var(--ink);border-color:#FBFAF7}
+.install .btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+footer{margin-top:76px;border-top:1px solid var(--line);padding:28px 0 60px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--ink-2)}
+footer .right{margin-left:auto;font-family:var(--mono);font-size:12px}
+.caveat{background:var(--card);border:1px solid var(--line-2);border-left:3px solid var(--med-pure);
+  border-radius:10px;padding:16px 18px;margin-top:26px;font-size:13.8px;line-height:1.62;color:var(--ink-2);max-width:78ch}
+.caveat b{font-family:var(--mono);font-size:11.5px;display:block;margin-bottom:4px;color:var(--ink)}
+
+
+/* ---------- hero scorecard ---------- */
+.scard{background:var(--card);border:1px solid var(--line-2);border-radius:16px;overflow:hidden;
+  box-shadow:0 12px 34px -28px rgba(40,34,24,.55)}
+.scard-top{padding:20px 22px 18px;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;gap:16px}
+.scard-num{font-family:var(--mono);font-size:62px;font-weight:600;line-height:.84;letter-spacing:-.05em;color:var(--crit-fg)}
+.scard-of{font-family:var(--mono);font-size:12.5px;color:var(--muted);padding-bottom:5px}
+.scard-grade{margin-left:auto;text-align:right}
+.scard-grade b{font-family:var(--mono);font-size:30px;font-weight:600;line-height:1;color:var(--crit-fg);display:block}
+.scard-grade span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.bars{padding:16px 22px 6px}
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.brow .bl{font-family:var(--mono);font-size:11.5px;color:var(--muted);width:60px;flex:none}
+.brow .bt{flex:1;height:7px;border-radius:4px;background:var(--paper-2);overflow:hidden}
+.brow .bf{height:100%;border-radius:4px;display:block}
+.brow .bn{font-family:var(--mono);font-size:12px;width:16px;text-align:right;flex:none}
+.scard-foot{padding:14px 22px 18px;border-top:1px solid var(--line);margin-top:8px}
+.scard-foot b{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.04em}
+.scard-foot p{margin:0;font-size:13.2px;line-height:1.55;color:var(--ink-2)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .stage-body{grid-template-columns:1fr}
+  .rack-pane{border-right:0;border-bottom:1px solid var(--line)}
+  .score-grid{grid-template-columns:1fr;gap:26px}
+  .three,.modes{grid-template-columns:1fr}
+  .adv{grid-template-columns:1fr}
+  .rail{min-height:0}
+  .flist{max-height:none}
+}
+@media (max-width:720px){
+  .wrap{padding:0 18px}
+  .bar nav{display:none}
+  .hero{padding:40px 0 0}
+  section{padding:62px 0 0}
+  .facts{gap:16px}
+  .facts{grid-template-columns:repeat(3,1fr);row-gap:18px}
+  .fact:nth-child(3n){border-right:0}
+  .install{padding:26px 22px}
+  .install-grid{grid-template-columns:1fr}
+  .step{border-radius:12px!important;border-left:1px solid var(--line-2)!important}
+  .chain{gap:8px}
+  .wt{padding-right:16px;margin-right:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+@media print{body{background:#fff}.bar,.install .btn{display:none}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" fill="none" stroke="#1F1C17" stroke-width="1.6"/>
+        <rect x="4.6" y="4.8" width="10.8" height="2.6" rx="1" fill="#1F1C17"/>
+        <rect x="4.6" y="8.7" width="10.8" height="2.6" rx="1" fill="#0F4C4A"/>
+        <rect x="4.6" y="12.6" width="10.8" height="2.6" rx="1" fill="#1F1C17"/>
+      </svg>
+      exaguard
+    </a>
+    <nav>
+      <a href="#blindspot">Blind spot</a>
+      <a href="#advisor">Local advisor</a>
+      <a href="#controls">Controls</a>
+      <a href="#run">Running it</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a class="repo-btn" href="https://github.com/Mangesh-Bhattacharya/exaguard-oracle">View on GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <h1>Exadata is not a Linux box with a database on it.</h1>
+        <p class="lede">So auditing it like one leaves the storage layer unexamined. ExaGuard runs 26 deterministic
+        controls against the parts a generic CIS scan never reaches — cellsrv and ASM-scoped security, the RoCE
+        fabric, and the service processors sitting underneath the operating system — then has a free local language
+        model sequence the repairs. Nothing leaves the machine.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://github.com/Mangesh-Bhattacharya/exaguard-oracle">Read the source</a>
+          <a class="btn ghost" href="#run">See how it runs</a>
+        </div>
+        <div class="facts">
+          <div class="fact"><b>26</b><span>controls</span></div>
+          <div class="fact"><b>6</b><span>rack components</span></div>
+          <div class="fact"><b>0</b><span>dependencies</span></div>
+          <div class="fact"><b>76</b><span>tests</span></div>
+          <div class="fact"><b>3</b><span>platforms</span></div>
+        </div>
+      </div>
+      <div id="rackHost"></div>
+    </div>
+  </div>
+
+  <!-- ================= STAGE ================= -->
+  <div class="stage" id="stage">
+    <div class="stage-head">
+      <span class="stage-title">Sample assessment</span>
+      <span class="stage-sub">two-cell X8M-2 · collection mode: demo</span>
+      <span class="stage-tag">real output from <code>exaguard scan --demo</code></span>
+    </div>
+    <div class="stage-body">
+      <div class="rack-pane">
+        <div class="rack-wrap" id="rackMain"></div>
+        <div class="legend">
+          <span><i style="background:#B23A2E"></i>critical</span>
+          <span><i style="background:#CC6A1F"></i>high</span>
+          <span><i style="background:#B8912A"></i>medium</span>
+          <span><i style="background:#4A7FA6"></i>low</span>
+          <span><i style="background:#5C8C52"></i>met</span>
+        </div>
+        <p class="hint">Select a unit to filter the findings it produced.</p>
+      </div>
+      <div class="rail">
+        <div class="rail-head">
+          <h3 id="railTitle">Whole rack</h3>
+          <span class="rail-count" id="railCount"></span>
+        </div>
+        <p class="rail-note" id="railNote">Every finding below came from a deterministic check against collected
+        evidence. Open one to see what was found, what was expected, and what it costs you.</p>
+        <div class="chips" id="chips"></div>
+        <div class="flist" id="flist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BLIND SPOT ================= -->
+  <section id="blindspot">
+    <div class="shead">
+      <h2>Three weaknesses a Linux benchmark cannot see</h2>
+      <p>Each of these is specific to how an Exadata rack is built. A scanner pointed at the operating system
+      returns a clean result on all three, because none of them live there.</p>
+    </div>
+    <div class="rule"></div>
+    <div class="three">
+      <div class="miss">
+        <div class="tophead"><span class="sev high">high</span><span class="fid">EXA-CELL-001</span></div>
+        <h4>Open cell security</h4>
+        <p>With no ASM-scoped security key assigned, any ASM instance that can reach the storage network can open
+        any grid disk on the cell. On a consolidated rack, one compromised database cluster reads another tenant's
+        datafiles directly — no database privilege check is involved, because none is consulted.</p>
+        <div class="vs"><b>What an OS scan sees</b>A healthy Oracle Linux host with current packages.</div>
+      </div>
+      <div class="miss">
+        <div class="tophead"><span class="sev critical">critical</span><span class="fid">EXA-ILOM-001</span></div>
+        <h4>Factory service-processor accounts</h4>
+        <p>ILOM sits below the operating system. An attacker who reaches it can mount virtual media, power-cycle
+        the host and read the console, which makes every OS and database control on that node irrelevant. Default
+        credentials here are the highest-leverage weakness on a rack.</p>
+        <div class="vs"><b>What an OS scan sees</b>Nothing. ILOM is a separate processor on a separate network.</div>
+      </div>
+      <div class="miss">
+        <div class="tophead"><span class="sev critical">critical</span><span class="fid">EXA-CELL-003</span></div>
+        <h4>End-of-support cell image</h4>
+        <p>The cell image bundles the kernel, the firmware and cellsrv as one versioned unit. An unpatched release
+        carries known vulnerabilities in precisely the component holding unmediated access to every datafile on
+        the rack — and its version does not appear in any package manifest.</p>
+        <div class="vs"><b>What an OS scan sees</b>Package versions, which the image upgrades independently.</div>
+      </div>
+    </div>
+  </section>
+  <!-- ================= ADVISOR ================= -->
+  <section id="advisor">
+    <div class="shead">
+      <h2>The model explains the findings. It never makes them.</h2>
+      <p>Checks are deterministic, so two runs on the same evidence produce an identical score. The language model
+      receives the finished finding set and does the one job static text cannot: group findings by root cause,
+      order the repairs, and say which ones need an outage. A test asserts it cannot change a status.</p>
+    </div>
+    <div class="rule"></div>
+    <div class="adv">
+      <div class="panel sent">
+        <h4>What reaches the model</h4>
+        <p class="psub">Finding metadata only, over HTTP to 127.0.0.1.</p>
+        <pre class="term"><span class="c-dim">[EXA-ILOM-001]</span> <span class="c-bad">FAIL</span> / <span class="c-bad">critical</span> / ilom
+  <span class="c-key">title:</span>    No default service processor accounts enabled
+  <span class="c-key">detected:</span> oracle, root
+  <span class="c-key">expected:</span> defaults renamed or disabled
+  <span class="c-key">refs:</span>     Oracle ILOM Security Guide
+
+<span class="c-dim">[EXA-CELL-001]</span> <span class="c-bad">FAIL</span> / <span class="c-warn">high</span> / storage-cell
+  <span class="c-key">title:</span>    ASM-scoped security configured
+  <span class="c-key">detected:</span> open security
+  <span class="c-key">expected:</span> at least one ASM-scoped key</pre>
+      </div>
+      <div class="panel">
+        <h4>What stays on the host</h4>
+        <p class="psub">Withheld unless you pass <code>--ai-include-evidence</code>.</p>
+        <div class="withheld">
+          <div><span class="x">&times;</span> /etc/ssh/sshd_config</div>
+          <div><span class="x">&times;</span> /etc/passwd and account names</div>
+          <div><span class="x">&times;</span> cellcli output and cell security keys</div>
+          <div><span class="x">&times;</span> management IP addresses and hostnames</div>
+          <div><span class="x">&times;</span> listener.ora, sqlnet.ora, instance parameters</div>
+          <div><span class="x">&times;</span> ILOM account listings</div>
+        </div>
+        <p class="outnote">An evidence bundle is close to a configuration dump of a production rack. The default
+        is to keep it where it was collected.</p>
+      </div>
+    </div>
+    <div class="chain">
+      <div class="step">
+        <h5>Ollama</h5>
+        <p>Detected on 127.0.0.1:11434. Picks the smallest capable model installed.</p>
+      </div>
+      <div class="step">
+        <h5>OpenAI-compatible</h5>
+        <p>llama.cpp, LM Studio, vLLM, Jan, GPT4All — anything serving /v1.</p>
+      </div>
+      <div class="step floor">
+        <h5>Rule-based analyser</h5>
+        <p>No model required. Same three-section briefing, so an air-gapped host still gets a repair order.</p>
+      </div>
+    </div>
+    <div class="caveat">
+      <b>Why a 3B model is enough</b>
+      The advisor is sequencing and explaining a structured list, not discovering vulnerabilities. If the runtime
+      is unreachable, times out, or returns something too short to be a briefing, the rule-based analyser answers
+      instead and the report says so.
+    </div>
+  </section>
+
+  <!-- ================= CONTROLS ================= -->
+  <section id="controls">
+    <div class="shead">
+      <h2>The control library</h2>
+      <p>Every control states what it detected, what it expected, why it matters in Exadata's own terms, and a
+      remediation with its change impact. Missing evidence yields <em>skipped</em> — never a pass.</p>
+    </div>
+    <div class="rule"></div>
+    <div class="tbl-tools" id="tblTools"></div>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th style="width:118px">ID</th><th style="width:86px">Severity</th>
+        <th style="width:128px">Component</th><th>Control</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= RUNNING IT ================= -->
+  <section id="run">
+    <div class="shead">
+      <h2>Three ways to get evidence</h2>
+      <p>Exadata runs Oracle Linux, so a live scan happens on a cell or compute node. From a Mac or a Windows
+      laptop you analyse a captured bundle — which is how most assessment work actually happens, since you rarely
+      get to install tooling on the rack itself.</p>
+    </div>
+    <div class="rule"></div>
+    <div class="modes">
+      <div class="mode">
+        <h4>Live</h4>
+        <div class="where">on a storage cell or compute node</div>
+        <p>Runs read-only cellcli, dbmcli, crsctl, ibstat and ipmitool queries and reads a handful of config
+        files. It never writes to a system path or restarts a service.</p>
+        <div class="cmd"><span class="p">$</span> exaguard scan --verbose</div>
+        <div class="os"><span class="yes">Linux</span><span>macOS</span><span>Windows</span></div>
+      </div>
+      <div class="mode">
+        <h4>Bundle</h4>
+        <div class="where">anywhere, from captured output</div>
+        <p>A bundle is a directory of plain text files named after each collection key. Capture once on the rack,
+        then analyse it repeatedly — or assemble one by hand from output someone emailed you.</p>
+        <div class="cmd"><span class="p">$</span> exaguard collect ./cel01-bundle
+<span class="p">$</span> exaguard scan --bundle ./cel01-bundle</div>
+        <div class="os"><span class="yes">Linux</span><span class="yes">macOS</span><span class="yes">Windows</span></div>
+      </div>
+      <div class="mode">
+        <h4>Demo</h4>
+        <div class="where">no Oracle software needed</div>
+        <p>A synthetic two-cell rack ships inside the package, deliberately mixing met and unmet controls, so the
+        whole pipeline can be exercised before you point it at anything real.</p>
+        <div class="cmd"><span class="p">$</span> exaguard scan --demo --verbose</div>
+        <div class="os"><span class="yes">Linux</span><span class="yes">macOS</span><span class="yes">Windows</span></div>
+      </div>
+    </div>
+
+    <div class="shead" style="margin-top:62px">
+      <h2>Reports that go somewhere</h2>
+      <p>The exit code reflects <code>--fail-on</code>, so a scan drops into a pipeline without a wrapper script.</p>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-o="console">console</button>
+      <button class="tab" data-o="sarif">sarif</button>
+      <button class="tab" data-o="html">html</button>
+      <button class="tab" data-o="ci">pipeline</button>
+    </div>
+    <div class="out on" data-o="console">
+      <pre class="term"><span class="c-dim">$</span> exaguard scan --bundle ./cel01-bundle --verbose
+
+<span class="c-bad">SCORE 15/100   GRADE F</span>
+  open findings: <span class="c-bad">critical=3</span>  <span class="c-warn">high=8</span>  medium=9  low=3
+  checks: 3 pass, 13 fail, 10 warn, 0 skipped, 0 error
+
+ <span class="c-bad">[FAIL ] CRITICAL</span> EXA-ILOM-001  No default service processor accounts enabled
+         found    : oracle, root
+         expected : defaults renamed or disabled, named admins only
+         why      : ILOM sits below the operating system. An attacker with
+                    ILOM access can mount virtual media, reset the host and
+                    read the console - every OS and database control on the
+                    node becomes irrelevant.</pre>
+      <p class="outnote">7-bit ASCII with ANSI enabled through the Windows console API, so the output is identical
+      in cmd.exe, PowerShell, Terminal.app and any Linux terminal.</p>
+    </div>
+    <div class="out" data-o="sarif">
+      <pre class="term">{
+  <span class="c-key">"version"</span>: <span class="c-acc">"2.1.0"</span>,
+  <span class="c-key">"runs"</span>: [{
+    <span class="c-key">"tool"</span>: { <span class="c-key">"driver"</span>: { <span class="c-key">"name"</span>: <span class="c-acc">"ExaGuard"</span>, <span class="c-key">"version"</span>: <span class="c-acc">"0.1.0"</span> } },
+    <span class="c-key">"results"</span>: [{
+      <span class="c-key">"ruleId"</span>: <span class="c-acc">"EXA-ILOM-001"</span>,
+      <span class="c-key">"level"</span>: <span class="c-bad">"error"</span>,
+      <span class="c-key">"message"</span>: { <span class="c-key">"text"</span>: <span class="c-acc">"No default service processor accounts..."</span> },
+      <span class="c-key">"partialFingerprints"</span>: { <span class="c-key">"exaguard/v1"</span>: <span class="c-acc">"a1f4c92b77e03d18"</span> }
+    }]
+  }]
+}</pre>
+      <p class="outnote">Stable per-finding fingerprints, so GitHub code scanning and SIEM tooling can track a
+      finding across runs instead of re-raising it.</p>
+    </div>
+    <div class="out" data-o="html">
+      <pre class="term"><span class="c-dim">$</span> exaguard scan --bundle ./cel01-bundle -f html -o report.html
+<span class="c-ok">report written to report.html (26503 bytes)</span>
+<span class="c-dim">score 15/100 (grade F), 23 open finding(s)</span></pre>
+      <p class="outnote">One self-contained file: no JavaScript, no external requests, no web fonts. It opens from
+      a USB stick on an air-gapped workstation and prints to PDF cleanly for a change board.</p>
+    </div>
+    <div class="out" data-o="ci">
+      <pre class="term"><span class="c-dim">#</span> fail the build only on something that can reach data
+<span class="c-dim">$</span> exaguard scan --bundle ./bundle \
+      --fail-on critical -f sarif -o exaguard.sarif
+
+<span class="c-dim">0</span>  nothing at or above the threshold
+<span class="c-bad">1</span>  at least one finding at or above it
+<span class="c-dim">2</span>  usage error
+<span class="c-dim">3</span>  interrupted</pre>
+      <p class="outnote">CI runs the suite on Ubuntu, macOS and Windows across Python 3.9, 3.11 and 3.13 — the
+      cross-platform claim is tested on real runners rather than asserted.</p>
+    </div>
+  </section>
+
+  <!-- ================= SCORING ================= -->
+  <section id="score">
+    <div class="score-grid">
+      <div>
+        <div class="shead" style="margin-bottom:22px">
+          <h2>A score you can argue with</h2>
+          <p>Only controls that actually ran are counted. A laptop that skips every cell control gets a short
+          coverage-gap list rather than a misleading grade, and a warning costs half of a failure.</p>
+        </div>
+        <div class="caveat" style="margin-top:0">
+          <b>What this is not</b>
+          A configuration baseline, not a vulnerability scan — ExaGuard sends no packets and fingerprints no CVEs.
+          A passing score is not an audit result, and the image-currency thresholds age: Oracle Doc ID 888828.1
+          is updated more often than this repository.
+        </div>
+      </div>
+      <div class="formula">
+        <pre>score = 100 x (1 - penalty
+                 / worst_case_of_controls_run)</pre>
+        <div class="wts">
+          <div class="wt"><b style="color:var(--crit-fg)">40</b><span>critical</span></div>
+          <div class="wt"><b style="color:var(--high-fg)">20</b><span>high</span></div>
+          <div class="wt"><b style="color:var(--med-fg)">8</b><span>medium</span></div>
+          <div class="wt"><b style="color:var(--low-fg)">3</b><span>low</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INSTALL ================= -->
+  <section id="install">
+    <div class="install">
+      <h2>Clone it, run the demo, point it at a rack</h2>
+      <p>Python 3.9 or newer and nothing else. The whole tool runs on the standard library so it can be dropped
+      onto a locked-down Exadata admin host without a package installation.</p>
+      <div class="install-grid">
+        <div>
+          <h5>Install</h5>
+          <div class="cmd"><span class="p">$</span> git clone https://github.com/Mangesh-Bhattacharya/exaguard-oracle
+<span class="p">$</span> cd exaguard-oracle
+<span class="p">$</span> pip install -e .</div>
+        </div>
+        <div>
+          <h5>First run</h5>
+          <div class="cmd"><span class="p">$</span> exaguard doctor
+<span class="p">$</span> exaguard scan --demo --verbose
+<span class="p">$</span> ollama pull qwen2.5:3b-instruct</div>
+        </div>
+      </div>
+      <a class="btn" href="https://github.com/Mangesh-Bhattacharya/exaguard-oracle">Open the repository</a>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ExaGuard 0.1.0 — MIT licensed</span>
+    <a href="https://github.com/Mangesh-Bhattacharya/exaguard-oracle">Source</a>
+    <a href="https://github.com/Mangesh-Bhattacharya/exaguard-oracle/issues">Issues</a>
+    <span class="right">Built by Mangesh Bhattacharya</span>
+  </div>
+</footer>
+<script>
+(function(){
+"use strict";
+
+/* Real output from `exaguard scan --demo`.
+   [id, severity, status, component, title, detected, expected, why, fix, refs] */
+var F = [
+["EXA-CELL-003","critical","fail","storage-cell","Storage cell software is not end-of-support",
+ "image 19.3.22.0.0.230422 (status: success)","a release still receiving Exadata security fixes",
+ "Cell software bundles the kernel, firmware and cellsrv. An unpatched image carries known remote vulnerabilities in exactly the component that has unmediated access to every datafile on the rack.",
+ "Plan a patchmgr rolling upgrade to a release listed as current in Doc ID 888828.1. Confirm the target against your Grid Infrastructure and database versions before you start.",
+ "Oracle Doc ID 888828.1"],
+["EXA-ILOM-001","critical","fail","ilom","No default service processor accounts enabled",
+ "oracle, root","defaults renamed or disabled, named admins only",
+ "ILOM sits below the operating system. An attacker with ILOM access can mount virtual media, reset the host and read the console - every OS and database control on the node becomes irrelevant.",
+ "Create named ILOM accounts, set strong unique passwords, disable or rename the defaults, and put the ILOM network on an isolated management VLAN with no internet path.",
+ "Oracle ILOM Security Guide"],
+["EXA-OS-004","critical","fail","os","No non-root accounts with UID 0",
+ "svcacct","root only",
+ "A second UID 0 account is a persistence mechanism that survives password rotation on root and is easy to miss in an audit.",
+ "Change the account's UID or remove it, then review how it was created.",
+ "CIS Oracle Linux 7 6.2.5"],
+["EXA-CELL-001","high","fail","storage-cell","ASM-scoped or DB-scoped security configured",
+ "open security","at least one ASM-scoped security key",
+ "With open security, any ASM instance that can reach the storage network can open any grid disk on the cell. On a consolidated rack that means one compromised database cluster can read another tenant's datafiles directly, bypassing every database-level privilege check.",
+ "Create a key with 'cellcli -e create key', assign it to the ASM cluster, set availableTo on each grid disk, and distribute cellkey.ora to the compute nodes. Do this in a maintenance window - a mismatched key takes the grid disks offline.",
+ "Exadata System Software User's Guide - Cell Security"],
+["EXA-DB-001","high","fail","db-node","Compute node image is supported",
+ "releaseVersion=19.3.22.0.0.230422","a release still receiving Exadata security fixes",
+ "The compute node image carries the kernel and OFED/RoCE stack that the storage fabric depends on; unpatched, it is reachable from every database client network.",
+ "Schedule a patchmgr -dbnodes rolling update to a current release.",
+ "Oracle Doc ID 888828.1"],
+["EXA-DB-003","high","fail","db-node","Instance parameters enforce auditing and encryption",
+ "audit_trail=NONE; no TDE wallet configured","unified auditing on, TDE wallet configured",
+ "Exadata gives you Smart Scan on data that is only as protected as the instance settings. Without TDE the datafiles on the cells are plaintext to anyone who can read a grid disk; without auditing there is no record of who read what.",
+ "Enable unified auditing, set REMOTE_OS_AUTHENT=FALSE, configure WALLET_ROOT plus TDE_CONFIGURATION and encrypt the tablespaces. Test in a non-production CDB first.",
+ "CIS Oracle Database 19c"],
+["EXA-FAB-002","high","warn","fabric","Storage network is not bridged to a routable network",
+ "storage interfaces re0, re1; bridges present: br-mgmt","no bridge between the fabric and client networks",
+ "The storage fabric carries unauthenticated iDB traffic between the database nodes and cellsrv. Anything that routes or bridges it to a general-purpose network turns a server compromise into direct block-level access to every datafile.",
+ "Remove the bridge, or confirm it is confined to local virtualisation and cannot forward storage-subnet traffic. Keep the fabric non-routed.",""],
+["EXA-NET-001","high","fail","oracle-net","Native network encryption required for client traffic",
+ "ENCRYPTION_SERVER=ACCEPTED; weak algorithms: 3DES112","REQUIRED with AES256 and SHA256 checksums",
+ "Exadata client traffic usually crosses a shared 10/25GbE client network. Unencrypted SQL*Net exposes query text, bind values and result sets to anyone who can tap that VLAN - TDE does not protect data in flight.",
+ "Set SQLNET.ENCRYPTION_SERVER=REQUIRED with AES256 and CRYPTO_CHECKSUM_SERVER=REQUIRED. Roll out as REQUESTED first so older clients are identified before you enforce.",
+ "Oracle Database Security Guide"],
+["EXA-NET-002","high","fail","oracle-net","Listener does not permit remote administration",
+ "ADMIN_RESTRICTIONS_LISTENER=unset","ADMIN_RESTRICTIONS_LISTENER=ON",
+ "With admin restrictions off, anyone who can reach the listener port can alter its configuration, including redirecting services or writing to the log file path - a known route to arbitrary file write.",
+ "Add ADMIN_RESTRICTIONS_LISTENER=ON to listener.ora and reload the listener.",
+ "CIS Oracle Database 19c 2.2"],
+["EXA-OS-001","high","fail","os","SSH root login disabled",
+ "yes","no (or prohibit-password)",
+ "Exadata cells and DB nodes are administered by named accounts. Direct root logins destroy attribution and let a single stolen credential own the storage grid.",
+ "Set 'PermitRootLogin no' and reload sshd. Keep a console break-glass path through ILOM before you lock yourself out.",
+ "CIS Oracle Linux 7 5.2.8"],
+["EXA-OS-005","high","fail","os","Shared or empty-password accounts absent",
+ "tempuser","no account with an empty password field",
+ "An empty password field lets anyone with network access to a password-accepting service log in unauthenticated.",
+ "Lock the account with 'passwd -l' or set a password; shadow the hash.",
+ "CIS Oracle Linux 7 6.2.1"],
+["EXA-CELL-002","medium","fail","storage-cell","cellsrv administrative accounts use RBAC roles",
+ "2 custom cell users, no roles defined","every custom cell user bound to a least-privilege role",
+ "Without a role, a cell user inherits broad cellcli privileges, so a monitoring credential can alter grid disks and IORM plans.",
+ "Define roles with 'cellcli -e create role', grant only the privileges each account needs, then grant the role to the user.",
+ "Exadata System Software User's Guide"],
+["EXA-CELL-004","medium","fail","storage-cell","Cell HTTPS/REST interface restricted",
+ "httpsAccess=ALL","limited to the management subnet or none",
+ "The REST interface accepts the same administrative operations as cellcli. Exposed to every network, it is a direct path to the storage layer.",
+ "cellcli -e alter cell httpsAccess='10.0.0.0/24'",""],
+["EXA-CELL-005","medium","warn","storage-cell","Cell alerting reaches a monitored destination",
+ "notificationMethod=mail, snmpSubscriber=unset","SNMP subscriber or SMTP recipient configured",
+ "Disk-level and cellsrv alerts are the earliest warning of both failure and tampering. Unrouted alerts mean nobody finds out.",
+ "Point snmpSubscriber at the SIEM and set notificationPolicy to critical,warning,clear.",""],
+["EXA-FAB-001","medium","warn","fabric","Storage fabric links are active",
+ "2 ports, 1 not active (Disabled)","all ports Active / LinkUp",
+ "A degraded fabric reduces redundancy and forces traffic onto fewer paths, which makes a single tap or misconfigured switch port a much more effective interception point.",
+ "Check the switch port and cabling; on RoCE verify the PFC/DSCP settings match Oracle's documented values.",""],
+["EXA-NET-003","medium","warn","oracle-net","Valid-node checking limits who may connect",
+ "validnode_checking unset, no node list","TCP.VALIDNODE_CHECKING=YES with invited nodes",
+ "On a consolidated rack the client network often reaches far more hosts than the application tier. Valid-node checking stops a compromised unrelated server from even completing a connection handshake.",
+ "Set TCP.VALIDNODE_CHECKING=YES and TCP.INVITED_NODES in sqlnet.ora. List every SCAN and VIP address or you will lock out the cluster.",
+ "Oracle Net Services Reference"],
+["EXA-OS-002","medium","warn","os","SSH password authentication disabled",
+ "yes","no",
+ "Key-based auth removes the whole password-guessing surface from the management network, which on Exadata is often flat and trusted.",
+ "Deploy SSH keys for admin accounts with 'dcli -g all_group -k', then set PasswordAuthentication no.",
+ "CIS Oracle Linux 7 5.2.10"],
+["EXA-OS-003","medium","fail","os","SSH ciphers and MACs are modern",
+ "3des-cbc","no CBC/MD5/SHA1-96/arcfour algorithms",
+ "CBC-mode and MD5-based constructions are vulnerable to known plaintext-recovery and forgery attacks.",
+ "Remove the listed algorithms from the Ciphers and MACs directives.",
+ "CIS Oracle Linux 7 5.2.11"],
+["EXA-OS-008","medium","warn","os","Host packet filtering in place",
+ "no active filter detected","a host filter restricting management access",
+ "Exadata management interfaces frequently sit on a flat admin VLAN. A host filter is the last control between a compromised jump host and cellsrv.",
+ "Enable firewalld with a zone permitting only the admin subnet to 22/tcp, 7879/tcp and the ILOM ports.",""],
+["EXA-OS-009","medium","warn","os","No unexpected services on all interfaces",
+ "23/xinetd, 8888/httpd","only SSH, cellsrv, listener and monitoring ports",
+ "Each wildcard-bound listener is reachable from the client, backup and admin networks at once, widening the blast radius of one exploit.",
+ "Bind the listed services to a specific management address or disable them.",""],
+["EXA-CELL-006","low","warn","storage-cell","All grid disks online and ASM-visible",
+ "DATA_CD_02_exacel01: offline, inactive","asmmodestatus ONLINE, status active",
+ "An offline grid disk reduces redundancy, which turns the next failure - or a deliberate one - into data loss.",
+ "Investigate with 'cellcli -e list griddisk detail' and check the ASM alert log before any further maintenance.",""],
+["EXA-OS-006","low","warn","os","Password ageing policy enforced",
+ "PASS_MAX_DAYS=99999; PASS_MIN_LEN=8","max 90 days, minimum length 12",
+ "Exadata local accounts are long-lived and rarely rotated; the policy is the only thing that forces the issue.",
+ "Set PASS_MAX_DAYS 90 and PASS_MIN_LEN 12 in /etc/login.defs and apply chage to existing accounts.",
+ "CIS Oracle Linux 7 5.4.1"],
+["EXA-OS-011","low","warn","os","Kernel network parameters hardened",
+ "accept_source_route unset; rp_filter=0","source routing off, rp_filter and syncookies on",
+ "Source-routed and redirected traffic can be used to pivot between the client and admin networks that an Exadata node bridges.",
+ "Add the parameters to /etc/sysctl.d/ and apply. On a compute node, confirm against Oracle's supported parameter list first.",
+ "CIS Oracle Linux 7 3.2"],
+["EXA-DB-002","pass","pass","db-node","Grid Infrastructure stack is healthy",
+ "CRS, CSS and EVM all online","all services online",
+ "A partially-down stack often means a node was patched or restarted outside change control, and security settings may not have been reapplied.",
+ "None required.",""],
+["EXA-OS-007","pass","pass","os","Linux audit subsystem active",
+ "enabled=1","enabled=1 or 2 (immutable)",
+ "Without auditd there is no record of privileged activity on the cell, so a storage-layer compromise leaves no trail to reconstruct.",
+ "None required; ship the logs off-box to a SIEM.",
+ "CIS Oracle Linux 7 4.1.1.1"],
+["EXA-OS-010","pass","pass","os","Time synchronisation healthy",
+ "stratum=3","synchronised to an upstream source",
+ "Correlating a cell event with a database audit record requires the clocks to agree; unsynchronised nodes make incident timelines useless.",
+ "None required.",""]
+];
+
+var SEV_ORDER = {critical:0, high:1, medium:2, low:3, pass:4};
+var PURE = {critical:"#B23A2E", high:"#CC6A1F", medium:"#B8912A", low:"#4A7FA6", pass:"#5C8C52"};
+var COMPONENTS = ["storage-cell","db-node","oracle-net","os","fabric","ilom"];
+var LABEL = {"storage-cell":"storage cell","db-node":"compute node","oracle-net":"Oracle Net",
+             "os":"operating system","fabric":"fabric","ilom":"ILOM"};
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function worst(list){var w="pass";list.forEach(function(f){
+  if(SEV_ORDER[f[1]]<SEV_ORDER[w])w=f[1];});return w;}
+function byComp(c){return F.filter(function(f){return f[3]===c;});}
+
+/* ---------------- hero scorecard ---------------- */
+(function(){
+  var counts={critical:0,high:0,medium:0,low:0};
+  F.forEach(function(f){ if(f[2]!=="pass") counts[f[1]]++; });
+  var max=Math.max(counts.critical,counts.high,counts.medium,counts.low);
+  var rows=["critical","high","medium","low"].map(function(s){
+    return '<div class="brow"><span class="bl">'+s+'</span><span class="bt">'+
+      '<span class="bf" style="width:'+Math.round(counts[s]/max*100)+'%;background:'+PURE[s]+'"></span>'+
+      '</span><span class="bn">'+counts[s]+'</span></div>';
+  }).join("");
+  document.getElementById("rackHost").innerHTML =
+    '<div class="scard">'+
+      '<div class="scard-top"><span class="scard-num">15</span><span class="scard-of">/ 100</span>'+
+      '<span class="scard-grade"><b>F</b><span>grade</span></span></div>'+
+      '<div class="bars">'+rows+'</div>'+
+      '<div class="scard-foot"><b>most consequential</b><p>EXA-ILOM-001 &mdash; factory accounts on the service '+
+      'processor. Everything the operating system enforces can be stepped around from underneath it.</p></div>'+
+    '</div>';
+})();
+
+/* ---------------- rack ---------------- */
+var UNITS=[
+ {id:"db1", label:"DB NODE 01",   kind:"compute", h:44, bays:2},
+ {id:"db2", label:"DB NODE 02",   kind:"compute", h:44, bays:2},
+ {id:"sw1", label:"RoCE SWITCH A",kind:"fabric",  h:24, bays:0},
+ {id:"sw2", label:"RoCE SWITCH B",kind:"fabric",  h:24, bays:0},
+ {id:"c1",  label:"CELL 01",      kind:"cell",    h:44, bays:6},
+ {id:"c2",  label:"CELL 02",      kind:"cell",    h:44, bays:6},
+ {id:"c3",  label:"CELL 03",      kind:"cell",    h:44, bays:6}
+];
+var KIND_COMPS = {
+  compute:["db-node","oracle-net","os"],
+  cell:["storage-cell","os"],
+  fabric:["fabric"],
+  mgmt:["ilom"]
+};
+
+function buildRack(){
+  var W=372, pad=10, railW=30, gap=12;
+  var cabX=railW+gap, cabW=W-cabX-pad, y=40, parts=[];
+  UNITS.forEach(function(u){ u.y=y; y+=u.h+7; });
+  var cabH=y-40+14, cabY=26;
+
+  parts.push('<rect x="'+cabX+'" y="'+cabY+'" width="'+cabW+'" height="'+cabH+'" rx="9" fill="#35302A" stroke="#211D18" stroke-width="1.5"/>');
+  parts.push('<rect x="'+(cabX+7)+'" y="'+(cabY+8)+'" width="'+(cabW-14)+'" height="'+(cabH-16)+'" rx="5" fill="#29251F"/>');
+  parts.push('<text x="'+(cabX+cabW/2)+'" y="'+(cabY-9)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8A8275" letter-spacing="1">EXADATA X8M-2</text>');
+
+  /* out-of-band management rail */
+  var mComps=KIND_COMPS.mgmt, mw=worst(mComps.reduce(function(a,c){return a.concat(byComp(c));},[]));
+  parts.push('<g class="mgmt" data-kind="mgmt" tabindex="0" role="button" aria-label="Service processor network">'+
+    '<rect class="mstrip" x="'+pad+'" y="'+cabY+'" width="'+railW+'" height="'+cabH+'" rx="7" fill="#3C362E" stroke="#211D18" stroke-width="1.5"/>'+
+    '<text transform="translate('+(pad+11)+','+(cabY+cabH/2)+') rotate(-90)" text-anchor="middle">ILOM / OOB MGMT</text>'+
+    '<circle cx="'+(pad+railW/2)+'" cy="'+(cabY+13)+'" r="4" fill="'+PURE[mw]+'"/>'+
+    '</g>');
+
+  UNITS.forEach(function(u){
+    var comps=KIND_COMPS[u.kind];
+    var fs=comps.reduce(function(a,c){return a.concat(byComp(c));},[]);
+    var w=worst(fs);
+    var ux=cabX+13, uw=cabW-26;
+    var g='<g class="unit" data-kind="'+u.kind+'" data-id="'+u.id+'" tabindex="0" role="button" aria-label="'+u.label+'">';
+    g+='<rect class="chassis" x="'+ux+'" y="'+u.y+'" width="'+uw+'" height="'+u.h+'" rx="4" fill="#4A443B" stroke="#5C5547"/>';
+    var ly = u.bays ? u.y+14 : u.y+u.h/2+3.4;
+    g+='<text class="ulabel" x="'+(ux+10)+'" y="'+ly+'">'+u.label+'</text>';
+    if(u.bays){
+      var bw=(uw-26-(u.bays-1)*4)/u.bays;
+      for(var i=0;i<u.bays;i++){
+        g+='<rect x="'+(ux+10+i*(bw+4))+'" y="'+(u.y+20)+'" width="'+bw+'" height="'+(u.h-29)+'" rx="2" fill="#39342C" stroke="#56503F" stroke-width=".8"/>';
+        g+='<circle cx="'+(ux+10+i*(bw+4)+bw-4)+'" cy="'+(u.y+u.h-13)+'" r="1.4" fill="#6E6757"/>';
+      }
+    } else {
+      /* switches are 1U: keep the vent block clear of the label */
+      var vx=ux+96, vw=uw-vx+ux-24, n=10, step=vw/n;
+      for(var j=0;j<n;j++){
+        g+='<rect x="'+(vx+j*step)+'" y="'+(u.y+u.h/2-3.5)+'" width="'+(step-3)+'" height="7" rx="1.5" fill="#39342C"/>';
+      }
+    }
+    g+='<circle cx="'+(ux+uw-11)+'" cy="'+(u.y+11)+'" r="4" fill="'+PURE[w]+'"/>';
+    g+='</g>';
+    parts.push(g);
+    parts.push('<line x1="'+(pad+railW)+'" y1="'+(u.y+u.h/2)+'" x2="'+ux+'" y2="'+(u.y+u.h/2)+'" stroke="#4A443B" stroke-width="1.2" stroke-dasharray="2 2"/>');
+  });
+
+  var total=cabY+cabH+16;
+  parts.push('<rect class="sweep" id="sweep" x="'+cabX+'" y="'+cabY+'" width="'+cabW+'" height="26" fill="url(#sg)"/>');
+  return '<svg class="rack" viewBox="0 0 '+W+' '+total+'" role="img" aria-label="Exadata rack with findings by unit">'+
+    '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="#F0C86A" stop-opacity="0"/>'+
+    '<stop offset="100%" stop-color="#F0C86A" stop-opacity=".30"/></linearGradient></defs>'+
+    parts.join("")+'</svg>';
+}
+document.getElementById("rackMain").innerHTML = buildRack();
+
+/* ---------------- filtering ---------------- */
+var active = null;           /* null = whole rack, else component name */
+var chipHost = document.getElementById("chips");
+
+chipHost.innerHTML = '<button class="chip on" data-c="">whole rack</button>' +
+  COMPONENTS.map(function(c){
+    return '<button class="chip" data-c="'+c+'">'+LABEL[c]+' <span style="opacity:.6">'+byComp(c).length+'</span></button>';
+  }).join("");
+
+function render(){
+  var list = active ? byComp(active) : F.slice();
+  list.sort(function(a,b){ return SEV_ORDER[a[1]]-SEV_ORDER[b[1]] || a[0].localeCompare(b[0]); });
+
+  var open = list.filter(function(f){return f[2]!=="pass";}).length;
+  document.getElementById("railTitle").textContent = active ? LABEL[active] : "Whole rack";
+  document.getElementById("railCount").textContent = open+" open of "+list.length+" evaluated";
+
+  document.getElementById("flist").innerHTML = list.map(function(f){
+    var isPass = f[2]==="pass";
+    return '<details class="f '+f[1]+'">'+
+      '<summary><span class="sev '+f[1]+'">'+(isPass?"met":f[1])+'</span>'+
+      '<span class="fid">'+f[0]+'</span>'+
+      '<span class="ftitle">'+esc(f[4])+'</span>'+
+      '<span class="fstate">'+f[2]+'</span></summary>'+
+      '<div class="fbody">'+
+        '<div class="kv"><b>detected</b> '+esc(f[5])+'</div>'+
+        '<div class="kv"><b>expected</b> '+esc(f[6])+'</div>'+
+        '<p><b>Why it matters</b>'+esc(f[7])+'</p>'+
+        '<p><b>Remediation</b>'+esc(f[8])+'</p>'+
+        (f[9]?'<div class="ref">'+esc(f[9])+'</div>':'')+
+      '</div></details>';
+  }).join("") || '<div class="empty">No controls for this component.</div>';
+
+  Array.prototype.forEach.call(chipHost.children, function(b){
+    b.classList.toggle("on", (b.getAttribute("data-c")||"") === (active||""));
+  });
+  var kinds = [];
+  for(var k in KIND_COMPS){ if(active && KIND_COMPS[k].indexOf(active)>-1) kinds.push(k); }
+  document.querySelectorAll(".unit,.mgmt").forEach(function(el){
+    el.classList.toggle("sel", kinds.indexOf(el.getAttribute("data-kind"))>-1);
+  });
+}
+
+chipHost.addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if(!b) return;
+  active = b.getAttribute("data-c") || null; render();
+});
+
+function pickKind(kind){
+  var comps = KIND_COMPS[kind];
+  active = (active && comps.indexOf(active)>-1 && comps.length===1) ? null : comps[0];
+  if(kind==="compute") active="db-node";
+  if(kind==="cell") active="storage-cell";
+  render();
+  document.getElementById("railTitle").scrollIntoView({block:"nearest"});
+}
+document.querySelectorAll(".unit,.mgmt").forEach(function(el){
+  el.addEventListener("click", function(){ pickKind(el.getAttribute("data-kind")); });
+  el.addEventListener("keydown", function(ev){
+    if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pickKind(el.getAttribute("data-kind")); }
+  });
+});
+render();
+
+/* ---------------- control table ---------------- */
+var tfilter = "";
+var tools = document.getElementById("tblTools");
+tools.innerHTML = '<button class="chip on" data-t="">all 26</button>' +
+  COMPONENTS.map(function(c){
+    return '<button class="chip" data-t="'+c+'">'+LABEL[c]+'</button>';
+  }).join("") + '<span class="sp" id="tcount"></span>';
+
+function renderTable(){
+  var rows = F.filter(function(f){ return !tfilter || f[3]===tfilter; });
+  rows.sort(function(a,b){ return SEV_ORDER[a[1]]-SEV_ORDER[b[1]] || a[0].localeCompare(b[0]); });
+  document.getElementById("tbody").innerHTML = rows.map(function(f){
+    return '<tr><td class="cid">'+f[0]+'</td>'+
+      '<td class="sevcell"><span class="sev '+f[1]+'">'+(f[1]==="pass"?"info":f[1])+'</span></td>'+
+      '<td class="comp">'+f[3]+'</td>'+
+      '<td>'+esc(f[4])+'</td></tr>';
+  }).join("");
+  document.getElementById("tcount").textContent = rows.length+" shown";
+  Array.prototype.forEach.call(tools.querySelectorAll(".chip"), function(b){
+    b.classList.toggle("on", (b.getAttribute("data-t")||"")===tfilter);
+  });
+}
+tools.addEventListener("click", function(e){
+  var b=e.target.closest(".chip"); if(!b) return;
+  tfilter = b.getAttribute("data-t")||""; renderTable();
+});
+renderTable();
+
+/* ---------------- output tabs ---------------- */
+document.getElementById("tabs").addEventListener("click", function(e){
+  var b=e.target.closest(".tab"); if(!b) return;
+  var k=b.getAttribute("data-o");
+  document.querySelectorAll("#tabs .tab").forEach(function(t){t.classList.toggle("on",t===b);});
+  document.querySelectorAll(".out").forEach(function(o){o.classList.toggle("on",o.getAttribute("data-o")===k);});
+});
+
+/* ---------------- one orchestrated moment: the scan sweep ---------------- */
+if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  var sweep=document.getElementById("sweep");
+  var stage=document.getElementById("stage");
+  var played=false;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting||played) return;
+      played=true;
+      var dots=document.querySelectorAll(".unit circle[r='4'], .mgmt circle");
+      dots.forEach(function(d){ d.style.opacity="0"; });
+      sweep.style.opacity="1";
+      sweep.animate(
+        [{transform:"translateY(0)"},{transform:"translateY(430px)"}],
+        {duration:1500, easing:"cubic-bezier(.4,0,.2,1)"}
+      ).onfinish=function(){ sweep.style.opacity="0"; };
+      dots.forEach(function(d,i){
+        setTimeout(function(){
+          d.style.opacity="1";
+          d.animate([{transform:"scale(0)"},{transform:"scale(1.5)"},{transform:"scale(1)"}],
+            {duration:320, easing:"ease-out"});
+        }, 180+i*170);
+      });
+    });
+  },{threshold:.35});
+  io.observe(stage);
+}
+})();
+</script>
+</body>
+</html>
