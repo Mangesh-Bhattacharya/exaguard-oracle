@@ -4,19 +4,21 @@ GitHub renders SVG from the repo but will not load web fonts, so every text
 node uses a generic family stack. Text is kept short and large so that font
 substitution on the reader's machine cannot break the layout.
 """
+import pathlib
+
 W, H = 1280, 340
 
 THEMES = {
-    "light": dict(
-        bg="#EAE6DC", grid="#DFDACE", ink="#1F1C17", muted="#7D756A",
-        rule="#D4CDBE", iron="#35302A", iron2="#4A443B", iron3="#39342C",
-        iron_line="#211D18", slot_text="#D8D0BD", accent="#0F4C4A", chip="#FBFAF7",
-    ),
-    "dark": dict(
-        bg="#17150F", grid="#211E16", ink="#F2EEE3", muted="#938B7D",
-        rule="#2F2A21", iron="#0E0C08", iron2="#2A251E", iron3="#1A1712",
-        iron_line="#000000", slot_text="#B8AF9C", accent="#6FBFB8", chip="#221E17",
-    ),
+    "light": {
+        "bg": "#EAE6DC", "grid": "#DFDACE", "ink": "#1F1C17", "muted": "#7D756A",
+        "rule": "#D4CDBE", "iron": "#35302A", "iron2": "#4A443B", "iron3": "#39342C",
+        "iron_line": "#211D18", "slot_text": "#D8D0BD", "accent": "#0F4C4A", "chip": "#FBFAF7",
+    },
+    "dark": {
+        "bg": "#17150F", "grid": "#211E16", "ink": "#F2EEE3", "muted": "#938B7D",
+        "rule": "#2F2A21", "iron": "#0E0C08", "iron2": "#2A251E", "iron3": "#1A1712",
+        "iron_line": "#000000", "slot_text": "#B8AF9C", "accent": "#6FBFB8", "chip": "#221E17",
+    },
 }
 
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
@@ -44,7 +46,7 @@ def banner(t):
     a(f'<rect width="{W}" height="{H}" fill="url(#g)"/>')
 
     # ---- wordmark ----
-    a(f'<g transform="translate(72,74)">')
+    a('<g transform="translate(72,74)">')
     a(f'<rect x="0" y="0" width="38" height="38" rx="8" fill="none" stroke="{t["ink"]}" stroke-width="3"/>')
     a(f'<rect x="8" y="7.5" width="22" height="5.6" rx="2.2" fill="{t["ink"]}"/>')
     a(f'<rect x="8" y="16.2" width="22" height="5.6" rx="2.2" fill="{t["accent"]}"/>')
@@ -109,8 +111,9 @@ def banner(t):
     return "\n".join(p)
 
 
+HERE = pathlib.Path(__file__).resolve().parent
+
 for name, theme in THEMES.items():
-    path = f"docs/assets/banner-{name}.svg"
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(banner(theme))
-    print(name, "->", path)
+    path = HERE / f"banner-{name}.svg"
+    path.write_text(banner(theme), encoding="utf-8")
+    print(name, "->", path.relative_to(HERE.parents[1]))

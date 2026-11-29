@@ -16,6 +16,15 @@ jobs:
         # The cross-platform promise is tested, not asserted.
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.9", "3.11", "3.13"]
+        # ubuntu-latest is Ubuntu 26.04, whose runner image no longer ships
+        # Python 3.9. Oracle Linux 8 still defaults to it, so the floor stays
+        # at 3.9 and that job pins the last Ubuntu image that provides it.
+        exclude:
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-22.04
+            python: "3.9"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
