@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-label="ExaGuard — Oracle Exadata security assessment">
+<defs>
+<pattern id="g" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#211E16" stroke-width="1"/></pattern>
+</defs>
+<rect width="1280" height="340" fill="#17150F"/>
+<rect width="1280" height="340" fill="url(#g)"/>
+<g transform="translate(72,74)">
+<rect x="0" y="0" width="38" height="38" rx="8" fill="none" stroke="#F2EEE3" stroke-width="3"/>
+<rect x="8" y="7.5" width="22" height="5.6" rx="2.2" fill="#F2EEE3"/>
+<rect x="8" y="16.2" width="22" height="5.6" rx="2.2" fill="#6FBFB8"/>
+<rect x="8" y="24.9" width="22" height="5.6" rx="2.2" fill="#F2EEE3"/>
+</g>
+<text x="126" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="40" font-weight="700" letter-spacing="-1.6" fill="#F2EEE3">exaguard</text>
+<text x="72" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="27" font-weight="600" letter-spacing="-1" fill="#F2EEE3">Exadata is not a Linux box</text>
+<text x="72" y="201" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="27" font-weight="600" letter-spacing="-1" fill="#F2EEE3">with a database on it.</text>
+<text x="72" y="236" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15.5" fill="#938B7D">26 controls for the storage cells, the fabric and the service processors</text>
+<text x="72" y="257" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15.5" fill="#938B7D">a generic CIS scan never reaches &#8212; with a free local LLM advisor.</text>
+<line x1="72" y1="281" x2="640" y2="281" stroke="#2F2A21" stroke-width="1"/>
+<circle cx="77" cy="303" r="5" fill="#B23A2E"/>
+<text x="90" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" fill="#F2EEE3">3</text>
+<text x="106" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#938B7D">critical</text>
+<circle cx="191" cy="303" r="5" fill="#CC6A1F"/>
+<text x="204" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" fill="#F2EEE3">8</text>
+<text x="220" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#938B7D">high</text>
+<circle cx="273" cy="303" r="5" fill="#B8912A"/>
+<text x="286" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" fill="#F2EEE3">9</text>
+<text x="302" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#938B7D">medium</text>
+<circle cx="371" cy="303" r="5" fill="#4A7FA6"/>
+<text x="384" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" fill="#F2EEE3">3</text>
+<text x="400" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#938B7D">low</text>
+<text x="454" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#938B7D">on the sample rack</text>
+<g transform="translate(952,34)">
+<rect x="0" y="0" width="268" height="254" rx="12" fill="#0E0C08" stroke="#000000" stroke-width="2"/>
+<rect x="8" y="9" width="252" height="236" rx="7" fill="#1A1712"/>
+<rect x="16" y="18" width="236" height="32" rx="5" fill="#2A251E" stroke="#000000" stroke-width="1"/>
+<text x="27" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#B8AF9C">DB NODE 01</text>
+<rect x="27.0" y="37" width="105.0" height="6" rx="2" fill="#1A1712"/>
+<rect x="136.0" y="37" width="105.0" height="6" rx="2" fill="#1A1712"/>
+<circle cx="241" cy="28" r="4" fill="#CC6A1F"/>
+<rect x="16" y="56" width="236" height="32" rx="5" fill="#2A251E" stroke="#000000" stroke-width="1"/>
+<text x="27" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#B8AF9C">DB NODE 02</text>
+<rect x="27.0" y="75" width="105.0" height="6" rx="2" fill="#1A1712"/>
+<rect x="136.0" y="75" width="105.0" height="6" rx="2" fill="#1A1712"/>
+<circle cx="241" cy="66" r="4" fill="#CC6A1F"/>
+<rect x="16" y="94" width="236" height="32" rx="5" fill="#2A251E" stroke="#000000" stroke-width="1"/>
+<text x="27" y="113" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#B8AF9C">RoCE SWITCH</text>
+<rect x="132" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<rect x="144" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<rect x="156" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<rect x="168" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<rect x="180" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<rect x="192" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<rect x="204" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<rect x="216" y="106" width="8" height="7" rx="1.5" fill="#1A1712"/>
+<circle cx="241" cy="104" r="4" fill="#B8912A"/>
+<rect x="16" y="132" width="236" height="32" rx="5" fill="#2A251E" stroke="#000000" stroke-width="1"/>
+<text x="27" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#B8AF9C">CELL 01</text>
+<rect x="27.0" y="151" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="70.6" y="151" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="114.2" y="151" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="157.8" y="151" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="201.4" y="151" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<circle cx="241" cy="142" r="4" fill="#B23A2E"/>
+<rect x="16" y="170" width="236" height="32" rx="5" fill="#2A251E" stroke="#000000" stroke-width="1"/>
+<text x="27" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#B8AF9C">CELL 02</text>
+<rect x="27.0" y="189" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="70.6" y="189" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="114.2" y="189" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="157.8" y="189" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="201.4" y="189" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<circle cx="241" cy="180" r="4" fill="#B23A2E"/>
+<rect x="16" y="208" width="236" height="32" rx="5" fill="#2A251E" stroke="#000000" stroke-width="1"/>
+<text x="27" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#B8AF9C">CELL 03</text>
+<rect x="27.0" y="227" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="70.6" y="227" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="114.2" y="227" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="157.8" y="227" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<rect x="201.4" y="227" width="39.6" height="6" rx="2" fill="#1A1712"/>
+<circle cx="241" cy="218" r="4" fill="#B23A2E"/>
+</g>
+<text x="1086.0" y="310" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.4" fill="#938B7D">EXADATA X8M-2</text>
+</svg>
