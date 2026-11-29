@@ -11,7 +11,7 @@
 [![CI](https://github.com/Mangesh-Bhattacharya/exaguard-oracle/actions/workflows/ci.yml/badge.svg)](https://github.com/Mangesh-Bhattacharya/exaguard-oracle/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.9%20%E2%86%92%203.13-0F4C4A?style=flat-square)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-none-0F4C4A?style=flat-square)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-76-0F4C4A?style=flat-square)](tests/)
+[![Tests](https://img.shields.io/badge/tests-89-0F4C4A?style=flat-square)](tests/)
 [![Platforms](https://img.shields.io/badge/windows%20%C2%B7%20macos%20%C2%B7%20linux-35302A?style=flat-square)](#windows-macos-and-linux)
 [![License](https://img.shields.io/badge/license-MIT-35302A?style=flat-square)](LICENSE)
 
@@ -275,7 +275,7 @@ instead.
 ## Development
 
 ```bash
-python -m unittest discover -s tests -v    # 76 tests, no dependencies
+python -m unittest discover -s tests -v    # 89 tests, no dependencies
 ruff check .
 ```
 

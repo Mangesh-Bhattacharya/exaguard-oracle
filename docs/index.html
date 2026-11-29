@@ -345,7 +345,7 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:12px}
           <div class="fact"><b>26</b><span>controls</span></div>
           <div class="fact"><b>6</b><span>rack components</span></div>
           <div class="fact"><b>0</b><span>dependencies</span></div>
-          <div class="fact"><b>76</b><span>tests</span></div>
+          <div class="fact"><b>89</b><span>tests</span></div>
           <div class="fact"><b>3</b><span>platforms</span></div>
         </div>
       </div>
@@ -779,22 +779,25 @@ var F = [
  "Source-routed and redirected traffic can be used to pivot between the client and admin networks that an Exadata node bridges.",
  "Add the parameters to /etc/sysctl.d/ and apply. On a compute node, confirm against Oracle's supported parameter list first.",
  "CIS Oracle Linux 7 3.2"],
-["EXA-DB-002","pass","pass","db-node","Grid Infrastructure stack is healthy",
+["EXA-DB-002","medium","pass","db-node","Grid Infrastructure stack is healthy",
  "CRS, CSS and EVM all online","all services online",
  "A partially-down stack often means a node was patched or restarted outside change control, and security settings may not have been reapplied.",
  "None required.",""],
-["EXA-OS-007","pass","pass","os","Linux audit subsystem active",
+["EXA-OS-007","medium","pass","os","Linux audit subsystem active",
  "enabled=1","enabled=1 or 2 (immutable)",
  "Without auditd there is no record of privileged activity on the cell, so a storage-layer compromise leaves no trail to reconstruct.",
  "None required; ship the logs off-box to a SIEM.",
  "CIS Oracle Linux 7 4.1.1.1"],
-["EXA-OS-010","pass","pass","os","Time synchronisation healthy",
+["EXA-OS-010","low","pass","os","Time synchronisation healthy",
  "stratum=3","synchronised to an upstream source",
  "Correlating a cell event with a database audit record requires the clocks to agree; unsynchronised nodes make incident timelines useless.",
  "None required.",""]
 ];
 
 var SEV_ORDER = {critical:0, high:1, medium:2, low:3, pass:4};
+/* Severity is a property of the control; "met" is the result of this scan.
+   Keep them apart: a medium control that passed is still a medium control. */
+function rank(f){ return f[2]==="pass" ? 5 : SEV_ORDER[f[1]]; }
 var PURE = {critical:"#B23A2E", high:"#CC6A1F", medium:"#B8912A", low:"#4A7FA6", pass:"#5C8C52"};
 var COMPONENTS = ["storage-cell","db-node","oracle-net","os","fabric","ilom"];
 var LABEL = {"storage-cell":"storage cell","db-node":"compute node","oracle-net":"Oracle Net",
@@ -803,6 +806,7 @@ var LABEL = {"storage-cell":"storage cell","db-node":"compute node","oracle-net"
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function worst(list){var w="pass";list.forEach(function(f){
+  if(f[2]==="pass")return;
   if(SEV_ORDER[f[1]]<SEV_ORDER[w])w=f[1];});return w;}
 function byComp(c){return F.filter(function(f){return f[3]===c;});}
 
@@ -910,7 +914,7 @@ chipHost.innerHTML = '<button class="chip on" data-c="">whole rack</button>' +
 
 function render(){
   var list = active ? byComp(active) : F.slice();
-  list.sort(function(a,b){ return SEV_ORDER[a[1]]-SEV_ORDER[b[1]] || a[0].localeCompare(b[0]); });
+  list.sort(function(a,b){ return rank(a)-rank(b) || a[0].localeCompare(b[0]); });
 
   var open = list.filter(function(f){return f[2]!=="pass";}).length;
   document.getElementById("railTitle").textContent = active ? LABEL[active] : "Whole rack";
@@ -918,8 +922,9 @@ function render(){
 
   document.getElementById("flist").innerHTML = list.map(function(f){
     var isPass = f[2]==="pass";
-    return '<details class="f '+f[1]+'">'+
-      '<summary><span class="sev '+f[1]+'">'+(isPass?"met":f[1])+'</span>'+
+    var pill = isPass ? "pass" : f[1];
+    return '<details class="f '+pill+'">'+
+      '<summary><span class="sev '+pill+'">'+(isPass?"met":f[1])+'</span>'+
       '<span class="fid">'+f[0]+'</span>'+
       '<span class="ftitle">'+esc(f[4])+'</span>'+
       '<span class="fstate">'+f[2]+'</span></summary>'+
@@ -948,10 +953,9 @@ chipHost.addEventListener("click", function(e){
 });
 
 function pickKind(kind){
-  var comps = KIND_COMPS[kind];
-  active = (active && comps.indexOf(active)>-1 && comps.length===1) ? null : comps[0];
-  if(kind==="compute") active="db-node";
-  if(kind==="cell") active="storage-cell";
+  /* The component a unit filters to. Clicking the selected unit again clears it. */
+  var primary = {compute:"db-node", cell:"storage-cell", fabric:"fabric", mgmt:"ilom"}[kind];
+  active = (active === primary) ? null : primary;
   render();
   document.getElementById("railTitle").scrollIntoView({block:"nearest"});
 }
@@ -973,10 +977,10 @@ tools.innerHTML = '<button class="chip on" data-t="">all 26</button>' +
 
 function renderTable(){
   var rows = F.filter(function(f){ return !tfilter || f[3]===tfilter; });
-  rows.sort(function(a,b){ return SEV_ORDER[a[1]]-SEV_ORDER[b[1]] || a[0].localeCompare(b[0]); });
+  rows.sort(function(a,b){ return rank(a)-rank(b) || a[0].localeCompare(b[0]); });
   document.getElementById("tbody").innerHTML = rows.map(function(f){
     return '<tr><td class="cid">'+f[0]+'</td>'+
-      '<td class="sevcell"><span class="sev '+f[1]+'">'+(f[1]==="pass"?"info":f[1])+'</span></td>'+
+      '<td class="sevcell"><span class="sev '+f[1]+'">'+f[1]+'</span></td>'+
       '<td class="comp">'+f[3]+'</td>'+
       '<td>'+esc(f[4])+'</td></tr>';
   }).join("");

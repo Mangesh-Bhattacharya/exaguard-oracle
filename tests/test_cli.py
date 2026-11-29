@@ -121,6 +121,23 @@ class TestOtherCommands(unittest.TestCase):
         code, _, _ = run(["explain", "exa-os-001"])
         self.assertEqual(code, EXIT_OK)
 
+    def test_explain_names_its_evidence_source(self):
+        # A silent fall back to the sample rack would describe a fictional
+        # cell's configuration as though it were the reader's own host.
+        _, out, _ = run(["explain", "EXA-CELL-001"])
+        self.assertIn("evidence:", out)
+
+    def test_explain_uses_a_supplied_bundle(self):
+        from exaguard.core.collector import Collector
+        demo = Collector(mode="demo").bundle_dir
+        _, out, _ = run(["explain", "EXA-OS-001", "--bundle", str(demo)])
+        self.assertIn(f"evidence: bundle {demo}", out)
+
+    def test_explain_rejects_a_missing_bundle(self):
+        code, _, err = run(["explain", "EXA-OS-001", "--bundle", "/nonexistent/xyz"])
+        self.assertEqual(code, EXIT_USAGE)
+        self.assertIn("bundle", err.lower())
+
     def test_explain_unknown_check(self):
         code, _, err = run(["explain", "EXA-FAKE-001"])
         self.assertEqual(code, EXIT_USAGE)

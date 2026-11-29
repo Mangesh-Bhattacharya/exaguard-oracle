@@ -99,6 +99,8 @@ def build_parser() -> argparse.ArgumentParser:
     # ---- explain ----
     exp = sub.add_parser("explain", help="explain one control in depth using the local model")
     exp.add_argument("check_id")
+    exp.add_argument("--bundle", metavar="DIR",
+                     help="explain against a captured evidence bundle instead of this host")
     exp.add_argument("--ai-backend", choices=["auto", "ollama", "openai", "heuristic"],
                      default="auto")
     exp.add_argument("--ai-model", metavar="NAME")
@@ -255,7 +257,27 @@ def cmd_explain(args) -> int:
         return EXIT_USAGE
     chk = REGISTRY[cid]
     host = detect_host()
-    collector = Collector(mode="demo")
+
+    # Explain this host's own evidence, not the sample rack's. Falling back to
+    # the demo bundle silently would describe a fictional cell's configuration
+    # as though it were the reader's, which is exactly the mistake an
+    # evidence-based tool must not make. The source is always stated.
+    if args.bundle:
+        try:
+            collector = Collector(mode="bundle", bundle_dir=args.bundle, host=host)
+        except (FileNotFoundError, ValueError) as exc:
+            print(f"exaguard: {exc}", file=sys.stderr)
+            return EXIT_USAGE
+        source = f"bundle {args.bundle}"
+    else:
+        collector = Collector(mode="live", host=host)
+        source = f"this host ({host.hostname})"
+
+    if any(not collector.available(k) for k in chk.requires):
+        collector = Collector(mode="demo")
+        source = ("bundled sample rack - no evidence for this control "
+                  f"on {'that bundle' if args.bundle else 'this host'}")
+
     from .core.model import Finding
     try:
         result = chk.fn(collector, host, chk)
@@ -271,6 +293,7 @@ def cmd_explain(args) -> int:
     print(f"severity: {chk.severity.value}   component: {chk.component}")
     if chk.references:
         print(f"references: {'; '.join(chk.references)}")
+    print(f"evidence: {source}")
     print(f"advisor: {advisor.name}\n")
     _write_stdout(advisor.explain(finding))
     return EXIT_OK
