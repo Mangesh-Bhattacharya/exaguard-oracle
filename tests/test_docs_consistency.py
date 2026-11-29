@@ -78,7 +78,7 @@ class TestWebsite(unittest.TestCase):
     def test_severity_is_not_overwritten_by_a_pass(self):
         # A control that passed keeps its own severity; "met" is the result,
         # not a severity. Regression test for the three that had both conflated.
-        for cid, sev, status, _comp in self.ENTRIES:
+        for cid, sev, _status, _comp in self.ENTRIES:
             self.assertIn(sev, ("critical", "high", "medium", "low", "info"),
                           f"{cid} carries a status where a severity belongs")
 
