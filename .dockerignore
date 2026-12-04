@@ -1,0 +1,12 @@
+.git
+.github
+docs
+tests
+samples
+**/__pycache__
+*.egg-info
+reports/
+bundles/
+evidence/
+*-bundle/
+exaguard-run-*/
