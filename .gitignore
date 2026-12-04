@@ -19,3 +19,4 @@ bundles/
 evidence/
 *-bundle/
 exaguard-report.*
+exaguard-run-*/

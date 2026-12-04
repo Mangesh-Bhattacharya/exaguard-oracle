@@ -58,3 +58,60 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install ruff
       - run: ruff check .
+
+  shell-collector:
+    name: shell collector (bash)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ShellCheck
+        run: shellcheck collectors/exaguard-collect.sh
+      - name: Collect a bundle with no Python, then scan it
+        run: |
+          bash collectors/exaguard-collect.sh -t 10 ./ci-bundle
+          python -m json.tool ci-bundle/manifest.json
+          python -m pip install -e .
+          exaguard scan --bundle ./ci-bundle --no-ai --fail-on none -f json -o ci.json
+          python -c "import json;d=json.load(open('ci.json'));print('score',d['score'])"
+
+  powershell-wrapper:
+    name: PowerShell wrapper (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - name: Parse without errors
+        shell: pwsh
+        run: |
+          $errs = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path collectors/Invoke-ExaGuard.ps1), [ref]$null, [ref]$errs) | Out-Null
+          if ($errs) { $errs | Format-List; exit 1 }
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $r = Invoke-ScriptAnalyzer collectors/Invoke-ExaGuard.ps1 -Severity Error, Warning `
+                 -ExcludeRule PSAvoidUsingWriteHost
+          if ($r) { $r | Format-Table -AutoSize; exit 1 }
+      - name: Scan the demo bundle through the wrapper
+        shell: pwsh
+        run: |
+          ./collectors/Invoke-ExaGuard.ps1 -BundlePath exaguard/data/demo -NoAI `
+            -FailOn none -Format json -OutputDir ci-out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $d = Get-Content ci-out/demo.json -Raw | ConvertFrom-Json
+          "score $($d.score)"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t exaguard .
+      - run: docker run --rm exaguard scan --demo --no-ai --fail-on none
