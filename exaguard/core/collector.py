@@ -125,8 +125,22 @@ class Collector:
         return None
 
     def _from_bundle(self, key: str) -> Optional[Evidence]:
+        # Evidence keys are plain names, never paths. Reject separators so a
+        # crafted key cannot traverse out of the bundle directory.
+        if not key or "/" in key or "\\" in key or key in (".", ".."):
+            return Evidence(source=f"bundle:{key}", content="",
+                            note="invalid evidence key")
+        bundle_root = self.bundle_dir.resolve()
         for name in (f"{key}.txt", f"{key}.out", f"{key}.log", key):
             candidate = self.bundle_dir / name
+            # A symlink inside an untrusted bundle must not pull in files
+            # from outside it; only read resolved paths still contained.
+            try:
+                resolved = candidate.resolve()
+            except OSError:
+                continue
+            if resolved.parent != bundle_root:
+                continue
             if candidate.is_file():
                 try:
                     raw = candidate.read_text(encoding="utf-8", errors="replace")
