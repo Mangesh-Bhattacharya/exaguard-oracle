@@ -10,6 +10,7 @@ from __future__ import annotations
 import html as _html
 import json
 import os
+import re
 import sys
 from typing import List
 
@@ -67,6 +68,46 @@ def _rule(char: str = "-", width: int = 76) -> str:
     return char * width
 
 
+
+# ----------------------------------------------------------------------
+# untrusted-text handling
+# ----------------------------------------------------------------------
+# Hostnames, detected values and advisor text derive from collected evidence
+# or a local model, so a crafted value must not be able to drive the
+# terminal (ANSI/OSC escapes, carriage-return overwrites) or break out of
+# the Markdown structure (code fences, tables, raw HTML). The HTML renderer
+# already escapes everything; console and Markdown get the same treatment.
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def _clean(text) -> str:
+    """Strip terminal control characters, keeping newlines and tabs."""
+    return _CONTROL_RE.sub("", str(text))
+
+
+def _clean_line(text) -> str:
+    """_clean for single-line fields: newlines/tabs collapse to a space."""
+    return " ".join(_clean(text).split())
+
+
+def _md(text) -> str:
+    """Escape a single-line value for inline Markdown / table cells."""
+    out = _clean_line(text)
+    for ch in ("\\", "`", "|", "<", ">", "[", "]"):
+        out = out.replace(ch, "\\" + ch)
+    return out
+
+
+def _md_block(text) -> str:
+    """Escape raw HTML in a multi-line Markdown block, keeping formatting."""
+    return _clean(text).replace("<", "\\<").replace(">", "\\>")
+
+
+def _fence(text: str) -> str:
+    """A code fence longer than any backtick run inside the text."""
+    longest = max((len(m.group()) for m in re.finditer(r"`+", text)), default=0)
+    return "`" * max(3, longest + 1)
+
 # ----------------------------------------------------------------------
 def render_console(a: Assessment, verbose: bool = False, show_pass: bool = False) -> str:
     out: List[str] = []
@@ -74,11 +115,11 @@ def render_console(a: Assessment, verbose: bool = False, show_pass: bool = False
     out.append(_rule("="))
     out.append(_c(f" ExaGuard {a.tool_version} - Oracle Exadata security assessment", "bold"))
     out.append(_rule("="))
-    out.append(f" Host        : {host.get('hostname')} ({host.get('role')})")
-    out.append(f" Platform    : {host.get('os_name')} {host.get('os_release')} / {host.get('machine')}")
-    out.append(f" Mode        : {a.mode}    Profile: {a.profile}")
-    out.append(f" AI advisor  : {a.ai_backend}")
-    out.append(f" Started     : {a.started_at}")
+    out.append(f" Host        : {_clean_line(host.get('hostname'))} ({_clean_line(host.get('role'))})")
+    out.append(f" Platform    : {_clean_line(host.get('os_name'))} {_clean_line(host.get('os_release'))} / {_clean_line(host.get('machine'))}")
+    out.append(f" Mode        : {_clean_line(a.mode)}    Profile: {_clean_line(a.profile)}")
+    out.append(f" AI advisor  : {_clean_line(a.ai_backend)}")
+    out.append(f" Started     : {_clean_line(a.started_at)}")
     out.append("")
 
     grade_key = "pass" if a.score >= 80 else "warn" if a.score >= 60 else "fail"
@@ -102,11 +143,11 @@ def render_console(a: Assessment, verbose: bool = False, show_pass: bool = False
     for f in shown:
         tag = _c(f"[{f.status.value.upper():<5}]", f.status.value)
         sev = _c(f"{f.severity.value.upper():<8}", f.severity.value)
-        out.append(f" {tag} {sev} {f.check_id}  {f.title}")
+        out.append(f" {tag} {sev} {_clean_line(f.check_id)}  {_clean_line(f.title)}")
         if f.detected_value:
-            out.append(f"         found    : {f.detected_value}")
+            out.append(f"         found    : {_clean_line(f.detected_value)}")
         if f.expected_value and f.status is not Status.PASS:
-            out.append(f"         expected : {f.expected_value}")
+            out.append(f"         expected : {_clean_line(f.expected_value)}")
         if verbose:
             if f.rationale:
                 out.append(f"         why      : {_wrap(f.rationale, 9)}")
@@ -130,14 +171,14 @@ def render_console(a: Assessment, verbose: bool = False, show_pass: bool = False
         out.append(_rule("="))
         out.append(_c(f" ADVISOR BRIEFING  ({a.ai_backend})", "bold"))
         out.append(_rule("="))
-        for line in a.ai_summary.splitlines():
+        for line in _clean(a.ai_summary).splitlines():
             out.append(" " + line if line.strip() else "")
         out.append("")
 
     if a.errors:
         out.append(_c(f" TOOL ERRORS ({len(a.errors)})", "error"))
         for e in a.errors:
-            out.append(f"  {e}")
+            out.append(f"  {_clean_line(e)}")
         out.append("")
 
     out.append(_rule("="))
@@ -155,14 +196,14 @@ def _wrap(text: str, indent: int, width: int = 66) -> str:
 
 # ----------------------------------------------------------------------
 def render_markdown(a: Assessment) -> str:
-    out = [f"# ExaGuard assessment - {a.host.get('hostname')}", "",
+    out = [f"# ExaGuard assessment - {_md(a.host.get('hostname'))}", "",
            "| | |", "|---|---|",
-           f"| Host role | {a.host.get('role')} |",
-           f"| Platform | {a.host.get('os_name')} {a.host.get('os_release')} |",
-           f"| Collection mode | {a.mode} |",
-           f"| AI advisor | {a.ai_backend} |",
+           f"| Host role | {_md(a.host.get('role'))} |",
+           f"| Platform | {_md(a.host.get('os_name'))} {_md(a.host.get('os_release'))} |",
+           f"| Collection mode | {_md(a.mode)} |",
+           f"| AI advisor | {_md(a.ai_backend)} |",
            f"| Score | **{a.score}/100** (grade {a.grade}) |",
-           f"| Started | {a.started_at} |", ""]
+           f"| Started | {_md(a.started_at)} |", ""]
 
     sc = a.severity_counts
     out += ["## Open findings by severity", "",
@@ -170,8 +211,10 @@ def render_markdown(a: Assessment) -> str:
             f"| {sc['critical']} | {sc['high']} | {sc['medium']} | {sc['low']} |", ""]
 
     if a.ai_summary:
-        out += ["## Advisor briefing", "", f"_Produced by: {a.ai_backend}_", "",
-                "```", a.ai_summary, "```", ""]
+        summary = _clean(a.ai_summary)
+        fence = _fence(summary)
+        out += ["## Advisor briefing", "", f"_Produced by: {_md(a.ai_backend)}_", "",
+                fence, summary, fence, ""]
 
     out += ["## Findings", ""]
     actionable = sorted((f for f in a.findings if f.counts_against_score),
@@ -179,20 +222,20 @@ def render_markdown(a: Assessment) -> str:
     if not actionable:
         out += ["No control failures among the checks that could be evaluated.", ""]
     for f in actionable:
-        out += [f"### {f.check_id} - {f.title}", "",
+        out += [f"### {_md(f.check_id)} - {_md(f.title)}", "",
                 f"- **Status:** {f.status.value} | **Severity:** {f.severity.value} "
-                f"| **Component:** {f.component}"]
+                f"| **Component:** {_md(f.component)}"]
         if f.detected_value:
-            out.append(f"- **Detected:** `{f.detected_value}`")
+            out.append(f"- **Detected:** `{_md(f.detected_value)}`")
         if f.expected_value:
-            out.append(f"- **Expected:** `{f.expected_value}`")
+            out.append(f"- **Expected:** `{_md(f.expected_value)}`")
         if f.references:
-            out.append(f"- **References:** {'; '.join(f.references)}")
-        out += ["", f"**Why it matters.** {f.rationale}", "",
-                f"**Remediation.** {f.remediation}", ""]
+            out.append(f"- **References:** {'; '.join(_md(r) for r in f.references)}")
+        out += ["", f"**Why it matters.** {_md_block(f.rationale)}", "",
+                f"**Remediation.** {_md_block(f.remediation)}", ""]
         if f.ai_analysis:
             out += ["<details><summary>Advisor analysis</summary>", "",
-                    f.ai_analysis, "", "</details>", ""]
+                    _md_block(f.ai_analysis), "", "</details>", ""]
 
     skipped = a.by_status(Status.SKIPPED)
     if skipped:
@@ -200,14 +243,14 @@ def render_markdown(a: Assessment) -> str:
                 "These controls had no evidence on this host, so they are neither passed nor failed.",
                 ""]
         for f in skipped:
-            out.append(f"- `{f.check_id}` {f.title}")
+            out.append(f"- `{_md(f.check_id)}` {_md(f.title)}")
         out.append("")
 
     passed = a.by_status(Status.PASS)
     if passed:
         out += ["## Controls met", ""]
         for f in passed:
-            out.append(f"- `{f.check_id}` {f.title}")
+            out.append(f"- `{_md(f.check_id)}` {_md(f.title)}")
         out.append("")
     return "\n".join(out)
 
