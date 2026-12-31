@@ -227,6 +227,35 @@ you. Missing files make the matching controls **skipped**, never passed — a co
 is reported as not evaluated, and the briefing's coverage-gaps section names the commands that would
 close it.
 
+### Collecting without Python, and from Windows
+
+Storage cells are appliances, and you often can't install anything on them. `collectors/` has two
+scripts for that case. Both gather the same evidence keys as `exaguard collect`, and a test fails
+the build if they drift apart.
+
+| Script | Runs on | What it does |
+|---|---|---|
+| [`exaguard-collect.sh`](collectors/exaguard-collect.sh) | the cell or compute node (bash only) | Captures a bundle using only commands already on the rack. Read-only, `umask 077`. |
+| [`Invoke-ExaGuard.ps1`](collectors/Invoke-ExaGuard.ps1) | Windows, or PowerShell 7 on macOS/Linux | Streams the collector to each host over the built-in OpenSSH client, copies the bundle back, removes it from the host, and scans it locally. |
+
+```bash
+# on the rack, no Python needed
+bash exaguard-collect.sh ./exacel01-bundle
+```
+
+```powershell
+# from a Windows laptop, against several cells at once (key-based ssh)
+.\collectors\Invoke-ExaGuard.ps1 -Target root@exacel01, root@exacel02 -Format html
+```
+
+Or analyse bundles in a container, with nothing installed on the host:
+
+```bash
+docker build -t exaguard .
+docker run --rm -v "$PWD/exacel01-bundle:/bundle:ro" -v "$PWD/out:/out" \
+    exaguard scan --bundle /bundle -f html -o /out/report.html
+```
+
 > [!CAUTION]
 > Bundles and reports contain real hostnames, management IP addresses, account names and the
 > specific controls that are not met. Treat them like a penetration test report. `.gitignore`

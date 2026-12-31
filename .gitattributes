@@ -1,0 +1,6 @@
+# Shell scripts run on Exadata hosts; a CRLF checkout on Windows would break them.
+*.sh  text eol=lf
+
+# The live demo page is the project's hosted front end (a working interactive
+# report viewer), not documentation, so count it in the language statistics.
+docs/index.html linguist-documentation=false
