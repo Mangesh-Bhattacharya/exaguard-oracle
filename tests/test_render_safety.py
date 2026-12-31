@@ -58,7 +58,7 @@ class TestMarkdownSafety(unittest.TestCase):
 
     def test_detected_value_cannot_break_inline_code_or_table(self):
         out = render_markdown(_assessment())
-        detected = [l for l in out.splitlines() if "Detected" in l][0]
+        detected = [line for line in out.splitlines() if "Detected" in line][0]
         self.assertIn("\\`code\\`", detected)
         self.assertIn("\\| pipe", detected)
         self.assertNotIn(ESC, out)

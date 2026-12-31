@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import html as _html
 import json
-import re
 import os
+import re
 import sys
 from typing import List
 
